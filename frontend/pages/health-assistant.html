@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant | HealthBite AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/pages/chatbot.css">
+
+    <style>
+        /* ── LIGHT MODE BASE ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #F8FAFC;
+            color: #334155;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── LAYOUT ── */
+        .app-wrapper {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .query-sidebar {
+            width: 300px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FF4B2B, #FF7043);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(255, 75, 43, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .sidebar-brand h1 span {
+            color: #FF4B2B;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            background: linear-gradient(135deg, #FF4B2B, #FF7043);
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(255, 75, 43, 0.2);
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 75, 43, 0.3);
+        }
+
+        /* Recent queries list */
+        .queries-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+        }
+
+        .queries-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94A3B8;
+            padding: 4px 8px;
+            margin-bottom: 8px;
+        }
+
+        .query-card {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .query-card:hover {
+            background: #F1F5F9;
+        }
+
+        .query-card.active {
+            background: rgba(255, 75, 43, 0.06);
+            border-color: rgba(255, 75, 43, 0.15);
+        }
+
+        .query-card h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1E293B;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .query-card p {
+            font-size: 11px;
+            color: #94A3B8;
+        }
+
+        .sidebar-bottom {
+            padding: 16px;
+            border-top: 1px solid #F1F5F9;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748B;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: #F1F5F9;
+            color: #1E293B;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 12px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+
+        .security-badge i {
+            color: #22C55E;
+        }
+
+        .security-badge span {
+            font-size: 10px;
+            font-weight: 600;
+            color: #94A3B8;
+        }
+
+        /* ── MAIN CHAT AREA ── */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 16px 28px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-left .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FF4B2B, #FF7043);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-header-left h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0F172A;
+            margin: 0;
+        }
+
+        .chat-header-left .status {
+            font-size: 11px;
+            color: #22C55E;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-header-left .status .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22C55E;
+            animation: pulse-dot 2s ease infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+            }
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            background: transparent;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: #F1F5F9;
+            color: #1E293B;
+        }
+
+        /* Chat messages area */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Message styles */
+        .msg-row {
+            display: flex;
+            gap: 12px;
+            max-width: 760px;
+            animation: msgSlide 0.3s ease;
+        }
+
+        .msg-row.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        @keyframes msgSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .msg-avatar.bot {
+            background: #F1F5F9;
+            border: 1px solid #E2E8F0;
+        }
+
+        .msg-avatar.user {
+            background: #0F172A;
+        }
+
+        .msg-bubble {
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .msg-bubble.bot {
+            background: #FFFFFF;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+            border-top-left-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .msg-bubble.user {
+            background: #0F172A;
+            color: #F1F5F9;
+            border-top-right-radius: 6px;
+        }
+
+        /* Explanation Card */
+        .explain-card {
+            margin-top: 14px;
+            padding: 16px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+        }
+
+        .explain-card .ec-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #FF4B2B;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .insight-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .insight-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .insight-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .insight-item .it-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1E293B;
+            margin-bottom: 1px;
+        }
+
+        .insight-item .it-desc {
+            font-size: 11px;
+            color: #64748B;
+            line-height: 1.5;
+        }
+
+        /* Confidence bar */
+        .confidence-bar {
+            margin-top: 14px;
+            padding: 10px 12px;
+            background: rgba(255, 75, 43, 0.04);
+            border: 1px solid rgba(255, 75, 43, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .confidence-bar .cb-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .confidence-bar .cb-track {
+            flex: 1;
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-bar .cb-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF4B2B, #FF7043);
+            border-radius: 2px;
+        }
+
+        .confidence-bar .cb-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: #FF4B2B;
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .quick-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .quick-chip:hover {
+            background: rgba(255, 75, 43, 0.06);
+            border-color: rgba(255, 75, 43, 0.2);
+            color: #FF4B2B;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            gap: 4px;
+            padding: 12px 16px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            border-top-left-radius: 6px;
+            width: fit-content;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #94A3B8;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-4px);
+            }
+        }
+
+        /* ── INPUT BAR ── */
+        .chat-input-bar {
+            padding: 16px 28px 24px;
+            background: #FFFFFF;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 6px 6px 6px 20px;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #FF4B2B;
+            box-shadow: 0 0 0 3px rgba(255, 75, 43, 0.1);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            border: none;
+            background: none;
+            font-size: 14px;
+            color: #1E293B;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #94A3B8;
+        }
+
+        .input-wrapper .extras {
+            display: flex;
+            gap: 4px;
+        }
+
+        .input-wrapper .extras button {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper .extras button:hover {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #FF4B2B, #FF7043);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(255, 75, 43, 0.3);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 75, 43, 0.4);
+        }
+
+        .disclaimer-line {
+            margin-top: 8px;
+            font-size: 10px;
+            color: #94A3B8;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .query-sidebar {
+                display: none;
+            }
+
+            .chat-messages {
+                padding: 16px;
+            }
+
+            .chat-input-bar {
+                padding: 12px 16px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- ═══ QUERIES SIDEBAR ═══ -->
+        <aside class="query-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="icon-box"><i data-lucide="bot" style="color:#fff;width:20px;height:20px;"></i></div>
+                    <h1>Health <span>AI</span></h1>
+                </div>
+                <button class="new-chat-btn" onclick="newChat()">
+                    <i data-lucide="plus" style="width:16px;height:16px;"></i> New Consultation
+                </button>
+            </div>
+
+            <div class="queries-list">
+                <div class="queries-label">Recent Queries</div>
+
+                <div class="query-card active">
+                    <h4>Best meal for diabetes today?</h4>
+                    <p>2 min ago</p>
+                </div>
+                <div class="query-card">
+                    <h4>Analyze my weekly nutrition</h4>
+                    <p>1 hour ago</p>
+                </div>
+                <div class="query-card">
+                    <h4>Safe snacks for hypertension</h4>
+                    <p>Yesterday</p>
+                </div>
+                <div class="query-card">
+                    <h4>Why was pasta flagged risky?</h4>
+                    <p>2 days ago</p>
+                </div>
+                <div class="query-card">
+                    <h4>Protein intake recommendation</h4>
+                    <p>3 days ago</p>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="dashboard.html" class="back-link">
+                    <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back to Dashboard
+                </a>
+                <div class="security-badge">
+                    <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+                    <span>End-to-end encrypted • HIPAA compliant</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ═══ CHAT AREA ═══ -->
+        <div class="chat-main">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <div class="avatar"><i data-lucide="bot" style="width:20px;height:20px;color:#fff;"></i></div>
+                    <div>
+                        <h2>Health Assistant</h2>
+                        <div class="status"><span class="dot"></span> Analyzing your profile</div>
+                    </div>
+                </div>
+                <div class="chat-header-actions">
+                    <button class="header-btn" title="Export Chat"><i data-lucide="download"
+                            style="width:16px;height:16px;"></i></button>
+                    <button class="header-btn" title="Settings"><i data-lucide="settings"
+                            style="width:16px;height:16px;"></i></button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Bot Welcome -->
+                <div class="msg-row">
+                    <div class="msg-avatar bot"><i data-lucide="bot" style="width:18px;height:18px;color:#94A3B8;"></i>
+                    </div>
+                    <div>
+                        <div class="msg-bubble bot">
+                            Hello! I'm your AI Health Assistant. I've analyzed the canteen menu against your health
+                            profile. How can I help you make healthier choices today?
+                        </div>
+                        <div class="quick-actions">
+                            <button class="quick-chip" onclick="askQuick('What is a safe snack for me?')">What is a safe
+                                snack for me?</button>
+                            <button class="quick-chip" onclick="askQuick('Analyze today\'s menu')">Analyze today's
+                                menu</button>
+                            <button class="quick-chip" onclick="askQuick('My sugar intake this week')">My sugar intake
+                                this week</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Message -->
+                <div class="msg-row user">
+                    <div class="msg-avatar user"><i data-lucide="user" style="width:18px;height:18px;color:#fff;"></i>
+                    </div>
+                    <div class="msg-bubble user">Best meal for diabetes today?</div>
+                </div>
+
+                <!-- Bot Response with Explain Card -->
+                <div class="msg-row">
+                    <div class="msg-avatar bot"><i data-lucide="bot" style="width:18px;height:18px;color:#94A3B8;"></i>
+                    </div>
+                    <div>
+                        <div class="msg-bubble bot">
+                            I've analyzed the canteen menu against your profile. The <strong>Quinoa Bowl</strong> is the
+                            optimal choice over the pasta today. Here's why:
+
+                            <div class="explain-card">
+                                <div class="ec-title"><i data-lucide="sparkles" style="width:12px;height:12px;"></i> AI
+                                    Analysis</div>
+
+                                <div class="insight-item">
+                                    <div class="insight-dot" style="background:#22C55E;"></div>
+                                    <div>
+                                        <div class="it-label">Glycemic Impact: Low</div>
+                                        <div class="it-desc">Quinoa has a GI of 53, significantly lower than white pasta
+                                            (GI: 71). Better for glucose stability.</div>
+                                    </div>
+                                </div>
+
+                                <div class="insight-item">
+                                    <div class="insight-dot" style="background:#2563EB;"></div>
+                                    <div>
+                                        <div class="it-label">Fiber Content: 8g</div>
+                                        <div class="it-desc">High fiber slows glucose absorption. Meets 27% of your
+                                            daily fiber target.</div>
+                                    </div>
+                                </div>
+
+                                <div class="insight-item">
+                                    <div class="insight-dot" style="background:#EF4444;"></div>
+                                    <div>
+                                        <div class="it-label">Sugar Warning: Pasta</div>
+                                        <div class="it-desc">The pasta sauce contains 12g added sugar — 27% of your
+                                            remaining daily limit.</div>
+                                    </div>
+                                </div>
+
+                                <div class="insight-item">
+                                    <div class="insight-dot" style="background:#F59E0B;"></div>
+                                    <div>
+                                        <div class="it-label">Protein Balance</div>
+                                        <div class="it-desc">Quinoa provides 14g complete protein, supporting your
+                                            muscle health goals.</div>
+                                    </div>
+                                </div>
+
+                                <div class="confidence-bar">
+                                    <span class="cb-label">Confidence</span>
+                                    <div class="cb-track">
+                                        <div class="cb-fill" style="width:94%;"></div>
+                                    </div>
+                                    <span class="cb-value">94%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions">
+                            <button class="quick-chip" onclick="askQuick('What about the salad?')">What about the
+                                salad?</button>
+                            <button class="quick-chip" onclick="askQuick('Show me protein-rich options')">Protein-rich
+                                options</button>
+                            <button class="quick-chip" onclick="askQuick('Any safe desserts?')">Any safe
+                                desserts?</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing indicator (hidden by default) -->
+                <div class="msg-row" id="typingRow" style="display:none;">
+                    <div class="msg-avatar bot"><i data-lucide="bot" style="width:18px;height:18px;color:#94A3B8;"></i>
+                    </div>
+                    <div class="typing-indicator show">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-bar">
+                <div class="input-wrapper">
+                    <input type="text" id="chatInput" placeholder="Ask about your health, meals, or nutrition..."
+                        onkeydown="if(event.key==='Enter')sendMessage()">
+                    <div class="extras">
+                        <button title="Attach file"><i data-lucide="paperclip"
+                                style="width:16px;height:16px;"></i></button>
+                        <button title="Voice input"><i data-lucide="mic" style="width:16px;height:16px;"></i></button>
+                    </div>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i data-lucide="send" style="width:18px;height:18px;"></i>
+                    </button>
+                </div>
+                <div class="disclaimer-line">
+                    <i data-lucide="info" style="width:10px;height:10px;"></i>
+                    AI recommendations do not replace professional medical advice. Data is encrypted and HIPAA
+                    compliant.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // ─── Chat Logic ───
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+
+        const BOT_RESPONSES = {
+            'What about the salad?': 'The Garden Salad has a health match of 91% for your profile. It\'s low in sodium (120mg) and rich in vitamins A & K. Safe choice!',
+            'Show me protein-rich options': 'Top protein options for you: 1) Grilled Chicken Bowl (38g protein, Safe), 2) Greek Yogurt Parfait (15g, Safe), 3) Quinoa Bowl (14g, Safe). All align with your health profile.',
+            'Any safe desserts?': 'The Fruit Parfait (180 kcal, 12g sugar) is the only dessert flagged as Safe. The Brownie is High Risk with 38g sugar. I recommend the parfait with a note that the natural sugars still count toward your 45g daily limit.',
+            'What is a safe snack for me?': 'Based on your diabetes profile, I recommend: 1) Mixed Nuts (180 kcal, 2g sugar - Safe), 2) Greek Yogurt (120 kcal, 8g sugar - Safe). Avoid candy bars and chips.',
+            'Analyze today\'s menu': 'Today\'s menu analysis: 5 Safe items, 3 Moderate, 2 High Risk. Best choices: Grilled Chicken Bowl, Quinoa Salad, Avocado Toast. Avoid: BBQ Ribs (45g sugar), Chocolate Brownie (38g sugar).',
+            'My sugar intake this week': 'This week\'s sugar trend: Mon 38g ✓, Tue 42g ✓, Wed 51g ⚠, Thu 36g ✓, Fri 44g ✓. Wednesday exceeded your 45g limit due to the Mango Smoothie. Overall trend: improving by 8%.'
+        };
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // Add user message
+            appendMessage(text, 'user');
+            chatInput.value = '';
+
+            // Show typing
+            const typingRow = document.getElementById('typingRow');
+            typingRow.style.display = 'flex';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Bot response after delay
+            setTimeout(() => {
+                typingRow.style.display = 'none';
+                const response = BOT_RESPONSES[text] || `I've analyzed your query about "${text}". Based on your health profile, I recommend consulting the full menu page for personalized risk scores. Would you like me to check specific food items?`;
+                appendMessage(response, 'bot');
+            }, 1200);
+        }
+
+        function askQuick(text) {
+            chatInput.value = text;
+            sendMessage();
+        }
+
+        function appendMessage(text, sender) {
+            const row = document.createElement('div');
+            row.className = `msg-row ${sender}`;
+
+            if (sender === 'user') {
+                row.innerHTML = `
+                    <div class="msg-avatar user"><i data-lucide="user" style="width:18px;height:18px;color:#fff;"></i></div>
+                    <div class="msg-bubble user">${text}</div>
+                `;
+            } else {
+                row.innerHTML = `
+                    <div class="msg-avatar bot"><i data-lucide="bot" style="width:18px;height:18px;color:#94A3B8;"></i></div>
+                    <div class="msg-bubble bot">${text}</div>
+                `;
+            }
+
+            // Insert before typing indicator
+            const typingRow = document.getElementById('typingRow');
+            chatMessages.insertBefore(row, typingRow);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function newChat() {
+            const msgs = chatMessages.querySelectorAll('.msg-row:not(#typingRow)');
+            msgs.forEach(m => m.remove());
+            // Add welcome back
+            appendMessage("Hello! Starting a new consultation. How can I help you make healthier choices today?", 'bot');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+    <script src="../js/api.js"></script>
+</body>
+
+</html>

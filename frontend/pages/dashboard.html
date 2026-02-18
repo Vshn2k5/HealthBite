@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | HealthBite AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { colors: { navy: { 900: '#0f0c29', 800: '#1a1a2e', 700: '#16213e' }, brand: { blue: '#6366f1', glow: 'rgba(99,102,241,0.5)', green: '#10b981', teal: '#0d7377', yellow: '#f59e0b', red: '#ef4444' } }, fontFamily: { display: ['Outfit', 'sans-serif'], sans: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+</head>
+
+<body class="flex h-screen overflow-hidden antialiased selection:bg-brand-blue selection:text-white">
+
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 flex-col glass-panel z-20 h-full border-r border-white/5 sidebar-nav">
+        <div class="p-6 flex items-center space-x-3">
+            <div
+                class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-blue/20">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h2 class="font-display font-bold text-xl tracking-tight text-white">Smart<span
+                        class="text-brand-blue">Canteen</span></h2>
+                <span class="text-[10px] uppercase tracking-wider text-indigo-300/60 font-semibold">AI Powered</span>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 space-y-1 mt-6">
+            <a href="dashboard.html"
+                class="nav-item active flex items-center px-4 py-3 text-white bg-white/5 rounded-lg transition group">
+                <i data-lucide="home" class="w-5 h-5 mr-3 text-brand-blue transition-colors"></i><span
+                    class="font-medium">Home</span>
+            </a>
+            <a href="full-menu.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="layout-grid"
+                    class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Full Menu</span>
+            </a>
+            <a href="health-profile.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="user-cog" class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Health Profile</span>
+            </a>
+            <a href="orders.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="clipboard-list"
+                    class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Orders</span>
+            </a>
+        </nav>
+        <div class="px-2 pb-2">
+            <a href="#" id="signOutBtn"
+                class="nav-item flex items-center px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition group">
+                <i data-lucide="log-out" class="w-5 h-5 mr-3 transition-colors"></i><span class="font-medium">Sign
+                    Out</span>
+            </a>
+        </div>
+        <div class="p-4 border-t border-white/5">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-brand-blue/20 flex items-center justify-center text-brand-blue font-bold"
+                    id="userInitial">U</div>
+                <div>
+                    <div class="text-sm font-medium text-white" id="userName">User</div>
+                    <div class="text-[10px] text-slate-500 uppercase tracking-wider" id="userRole">USER</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col h-full relative overflow-y-auto w-full">
+        <!-- Header -->
+        <header class="pt-8 pb-6 px-4 md:px-10">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+                <div>
+                    <h1 class="text-3xl md:text-4xl text-white mb-2 leading-tight">
+                        Your Personalized <span id="mealSlot" class="text-brand-blue">Lunch</span> Recommendations
+                    </h1>
+                    <div class="flex items-start md:items-center text-sm text-indigo-200/70">
+                        <i data-lucide="sparkles" class="w-4 h-4 mr-2 text-brand-blue mt-0.5 md:mt-0 flex-shrink-0"></i>
+                        <span class="leading-relaxed">AI-curated selections based on your <span id="conditionBadge"
+                                class="font-semibold text-white">profile</span> (Safety Score > 80)</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 self-start md:self-auto">
+                    <div
+                        class="glass-panel px-6 py-2 rounded-full flex items-center space-x-2 text-sm font-medium border border-brand-blue/20">
+                        <i data-lucide="clock" class="w-4 h-4 text-brand-blue"></i>
+                        <span id="currentTime">--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="mt-8 flex items-center space-x-3 overflow-x-auto pb-4 scrollbar-none">
+                <button
+                    class="filter-btn bg-gradient-to-r from-brand-blue to-brand-teal text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-brand-blue/20 transition-all whitespace-nowrap min-h-[44px]"
+                    data-filter="all">
+                    All Recommended
+                </button>
+                <button
+                    class="filter-btn glass-panel text-white hover:bg-white/10 px-6 py-2.5 rounded-full text-sm font-bold border border-white/10 transition-all flex items-center whitespace-nowrap min-h-[44px]"
+                    data-filter="low-carb">
+                    <i data-lucide="leaf" class="w-4 h-4 mr-2 text-brand-green"></i> Low Carb
+                </button>
+                <button
+                    class="filter-btn glass-panel text-white hover:bg-white/10 px-6 py-2.5 rounded-full text-sm font-bold border border-white/10 transition-all flex items-center whitespace-nowrap min-h-[44px]"
+                    data-filter="high-protein">
+                    <i data-lucide="activity" class="w-4 h-4 mr-2 text-orange-400"></i> High Protein
+                </button>
+                <button
+                    class="filter-btn glass-panel text-white hover:bg-white/10 px-6 py-2.5 rounded-full text-sm font-bold border border-white/10 transition-all flex items-center whitespace-nowrap min-h-[44px]"
+                    data-filter="low-sugar">
+                    <i data-lucide="ban" class="w-4 h-4 mr-2 text-red-400"></i> Sugar Free
+                </button>
+            </div>
+        </header>
+
+        <!-- Health Alert Banner -->
+        <div id="healthAlert" class="hidden mx-4 md:mx-10 mb-4">
+            <div
+                class="flex items-center gap-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-200 text-sm">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400 flex-shrink-0"></i>
+                <span id="healthAlertMsg">Complete your health profile for personalized recommendations.</span>
+                <a href="health-profile.html"
+                    class="ml-auto text-red-400 hover:text-red-300 font-semibold text-xs whitespace-nowrap">Update
+                    Profile →</a>
+            </div>
+        </div>
+
+        <!-- Food Grid -->
+        <div class="px-4 md:px-10 pb-20 md:pb-10">
+            <div id="foodGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Skeleton Loaders -->
+                <div class="glass-card rounded-2xl overflow-hidden h-[420px]">
+                    <div class="h-48 skeleton-shimmer"></div>
+                    <div class="p-5">
+                        <div class="h-6 skeleton-shimmer rounded w-3/4 mb-3"></div>
+                        <div class="h-4 skeleton-shimmer rounded w-1/2 mb-6"></div>
+                        <div class="h-20 skeleton-shimmer rounded-xl mb-4"></div>
+                        <div class="h-11 skeleton-shimmer rounded-lg w-full"></div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden h-[420px] hidden md:block">
+                    <div class="h-48 skeleton-shimmer"></div>
+                    <div class="p-5">
+                        <div class="h-6 skeleton-shimmer rounded w-3/4 mb-3"></div>
+                        <div class="h-4 skeleton-shimmer rounded w-1/2 mb-6"></div>
+                        <div class="h-20 skeleton-shimmer rounded-xl mb-4"></div>
+                        <div class="h-11 skeleton-shimmer rounded-lg w-full"></div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden h-[420px] hidden lg:block">
+                    <div class="h-48 skeleton-shimmer"></div>
+                    <div class="p-5">
+                        <div class="h-6 skeleton-shimmer rounded w-3/4 mb-3"></div>
+                        <div class="h-4 skeleton-shimmer rounded w-1/2 mb-6"></div>
+                        <div class="h-20 skeleton-shimmer rounded-xl mb-4"></div>
+                        <div class="h-11 skeleton-shimmer rounded-lg w-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <link rel="stylesheet" href="../css/chatbot.css">
+    <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+
+</html>

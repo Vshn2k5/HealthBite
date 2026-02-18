@@ -1,0 +1,230 @@
+/**
+ * STITCH Unified Navigation Styles
+ * Consistent navigation styling across all pages
+ * Version: 1.0
+ */
+
+/* === SIDEBAR NAVIGATION === */
+.sidebar-nav .nav-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-nav .nav-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--stitch-primary, #3b82f6);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+}
+
+.sidebar-nav .nav-item:hover::before,
+.sidebar-nav .nav-item.active::before {
+    transform: scaleY(1);
+}
+
+.sidebar-nav .nav-item.active {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0) 100%);
+    color: white;
+}
+
+.sidebar-nav .nav-item.active i {
+    color: #3b82f6;
+}
+
+/* === HEADER NAVIGATION === */
+.header-nav .nav-item {
+    position: relative;
+    padding-bottom: 4px;
+}
+
+.header-nav .nav-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #3b82f6;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+}
+
+.header-nav .nav-item:hover::after,
+.header-nav .nav-item.active::after {
+    transform: scaleX(1);
+}
+
+/* === MOBILE NAVIGATION === */
+.mobile-nav {
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+.mobile-nav .nav-item {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.mobile-nav .nav-item.active {
+    color: white;
+}
+
+.mobile-nav .nav-item.active i {
+    color: #3b82f6;
+}
+
+/* Active item bubble effect */
+.mobile-nav .nav-item .active-bubble {
+    width: 40px;
+    height: 40px;
+    background: rgba(59, 130, 246, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -24px;
+    border: 4px solid #080d17;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* === CART BADGE === */
+.cart-badge {
+    background: #3b82f6;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.cart-badge:empty,
+.cart-badge[data-count="0"] {
+    display: none;
+}
+
+/* === NOTIFICATION BADGE === */
+.notification-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* === USER AVATAR === */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.user-avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+}
+
+/* === RESPONSIVE ADJUSTMENTS === */
+@media (max-width: 768px) {
+    .sidebar-nav {
+        display: none;
+    }
+
+    .mobile-nav {
+        display: flex;
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-nav {
+        display: none;
+    }
+}
+
+/* === GLASS PANEL NAVIGATION === */
+.glass-panel {
+    background: rgba(29, 228, 235, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* === TRANSITIONS === */
+.nav-item,
+.nav-item i,
+.nav-item span {
+    transition: all 0.2s ease;
+}
+
+/* === FOCUS STATES (Accessibility) === */
+.nav-item:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* === TOOLTIP (for icon-only nav) === */
+.nav-tooltip {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    margin-left: 8px;
+}
+
+.nav-item:hover .nav-tooltip {
+    opacity: 1;
+}

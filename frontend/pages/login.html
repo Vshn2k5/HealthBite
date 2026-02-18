@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | HealthBite AI</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 900: '#0f0c29', 800: '#1a1a2e', 700: '#16213e' },
+                        brand: {
+                            blue: '#6366f1',
+                            glow: 'rgba(99, 102, 241, 0.5)',
+                            green: '#10b981',
+                            teal: '#0d7377',
+                            yellow: '#f59e0b',
+                            red: '#ef4444',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Outfit', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/pages/auth.css">
+
+    <style>
+        /* Enhanced Auth Overrides */
+        .login-promo-card {
+            background: rgba(99, 102, 241, 0.75) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .login-promo-card:hover {
+            background: rgba(99, 102, 241, 0.88) !important;
+            border-color: rgba(255, 255, 255, 0.5) !important;
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.5);
+        }
+
+        .input-dark {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #e2e8f0;
+        }
+
+        .input-dark::placeholder {
+            color: rgba(148, 163, 184, 0.7);
+        }
+
+        .input-dark:focus {
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            outline: none;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #0d7377 100%) !important;
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .role-selected {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+            border-color: #818cf8 !important;
+            color: white !important;
+        }
+
+        .role-selected i {
+            color: white !important;
+        }
+
+        .form-group label {
+            color: rgba(226, 232, 240, 0.8);
+        }
+
+        .alert-box {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            animation: fade-in 0.3s ease;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col text-white">
+
+    <!-- Navbar -->
+    <nav class="flex items-center justify-between px-8 py-6 z-20">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.3)]">
+                <i data-lucide="utensils" class="text-white w-6 h-6"></i>
+            </div>
+            <span class="text-xl font-display font-bold tracking-tight">HealthBite AI</span>
+        </div>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-white/80">
+            <a href="#" class="hover:text-white transition-colors">Home</a>
+            <a href="#" class="hover:text-white transition-colors">Features</a>
+            <a href="#" class="hover:text-white transition-colors">About</a>
+            <button onclick="toggleScreens('signin')"
+                class="bg-brand-blue text-white px-6 py-2.5 rounded-xl font-bold btn-glow">Sign In</button>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex items-center justify-center p-4 relative">
+
+        <!-- Background Glow -->
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-brand-blue opacity-[0.04] blur-[120px] rounded-full">
+        </div>
+
+        <!-- SCREEN 1: SIGN IN -->
+        <div id="signinScreen"
+            class="w-full max-w-6xl flex shadow-2xl rounded-3xl overflow-hidden glass-card screen-transition auth-card">
+            <!-- Left Side: Visual -->
+            <div class="hidden lg:block w-1/2 relative min-h-[700px]">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-brand-blue/30 via-navy-900/60 to-brand-teal/20 flex items-center justify-center">
+                    <div class="text-center p-12">
+                        <div class="text-8xl mb-6">🍽️</div>
+                        <h2
+                            class="text-5xl font-display font-bold mb-4 leading-tight bg-gradient-to-r from-white via-indigo-200 to-teal-200 bg-clip-text text-transparent">
+                            Smart Eating,<br>Smart Living</h2>
+                    </div>
+                </div>
+
+                <div
+                    class="absolute bottom-12 left-12 right-12 glass-card login-promo-card p-8 rounded-2xl border-white/5">
+                    <span
+                        class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">AI
+                        Health Intelligence</span>
+                    <h2 class="text-3xl font-display font-bold mb-4 leading-tight text-white">Fuel your body with
+                        <br><span class="text-indigo-100">precision nutrition.</span>
+                    </h2>
+                    <p class="text-white/80 text-sm mb-6 leading-relaxed">Our AI-driven recommendations help 94% of
+                        users
+                        improve their BMI and energy levels within the first three months.</p>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center gap-2 text-xs font-medium text-white/90">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-white"></i> Calorie Tracking
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-medium text-white/90">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-white"></i> Allergen Safety
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-medium text-white/90">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-white"></i> Meal Prepping
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-medium text-white/90">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-white"></i> Smart Suggestions
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Form -->
+            <div class="w-full lg:w-1/2 p-8 md:p-16 flex flex-col justify-center">
+                <div class="max-w-md mx-auto w-full">
+                    <h1 class="text-3xl font-display font-bold mb-2">Welcome Back</h1>
+                    <p class="text-slate-400 text-sm mb-10">Please enter your credentials to access your health profile.
+                    </p>
+
+                    <div id="signinAlert"></div>
+
+                    <!-- Role Selector -->
+                    <div class="mb-8">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 block">Login
+                            as</label>
+                        <div class="flex gap-4">
+                            <button type="button"
+                                class="signin-role-btn flex-1 flex flex-col items-center gap-3 p-5 rounded-2xl glass-card transition-all border border-white/5"
+                                data-role="customer">
+                                <i data-lucide="user" class="w-7 h-7 text-slate-400"></i>
+                                <span class="text-xs font-bold uppercase tracking-widest">Customer</span>
+                            </button>
+                            <button type="button"
+                                class="signin-role-btn flex-1 flex flex-col items-center gap-3 p-5 rounded-2xl glass-card transition-all border border-white/5"
+                                data-role="admin">
+                                <i data-lucide="shield-check" class="w-7 h-7 text-slate-400"></i>
+                                <span class="text-xs font-bold uppercase tracking-widest">Admin</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="signinForm" class="space-y-6">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="absolute left-4 top-4 w-5 h-5 text-slate-500"></i>
+                                <input type="email" id="signinEmail" placeholder="name@example.com"
+                                    class="w-full input-dark rounded-xl py-4 pl-12 pr-4 text-sm" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="mb-0">Password</label>
+                                <a href="#" class="text-xs font-bold text-brand-blue hover:underline">Forgot
+                                    Password?</a>
+                            </div>
+                            <div class="relative">
+                                <i data-lucide="lock" class="absolute left-4 top-4 w-5 h-5 text-slate-500"></i>
+                                <input type="password" id="signinPassword" placeholder="••••••••"
+                                    class="w-full input-dark rounded-xl py-4 pl-12 pr-12 text-sm" required>
+                                <button type="button"
+                                    class="absolute right-4 top-3.5 text-slate-500 hover:text-white toggle-pw">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="remember"
+                                class="w-5 h-5 rounded border-slate-700 bg-navy-800 text-brand-blue focus:ring-brand-blue accent-indigo-500">
+                            <label for="remember" class="text-sm text-slate-400 font-medium cursor-pointer">Remember
+                                this
+                                device for 30 days</label>
+                        </div>
+
+                        <button type="submit" id="signinBtn"
+                            class="w-full text-white py-4 rounded-xl font-bold btn-glow text-base">Sign In to
+                            Dashboard</button>
+                    </form>
+
+                    <div class="mt-10 pt-10 border-t border-slate-800">
+                        <p class="text-center text-sm font-medium text-slate-400">Don't have an account? <a
+                                href="javascript:void(0)" onclick="toggleScreens('signup')"
+                                class="text-brand-blue font-bold hover:underline">Request Access</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: SIGN UP -->
+        <div id="signupScreen"
+            class="w-full max-w-4xl shadow-2xl rounded-3xl overflow-hidden glass-card screen-transition auth-card hidden opacity-0 scale-95">
+            <div class="p-8 md:p-12">
+                <div class="max-w-2xl mx-auto text-center mb-12">
+                    <h1 class="text-4xl font-display font-bold mb-4">Join the Future of Dining</h1>
+                    <p class="text-slate-400">Experience personalized AI-driven nutrition and seamless canteen
+                        management.</p>
+                </div>
+
+                <div id="signupAlert"></div>
+
+                <!-- Progress Header -->
+                <div class="mb-12">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-left">
+                            <span class="text-brand-blue text-[10px] font-bold uppercase tracking-widest">Step 01</span>
+                            <h3 class="text-xl font-display font-bold">Account Setup</h3>
+                        </div>
+                        <div class="bg-brand-blue/10 text-brand-blue text-xs font-bold px-3 py-1 rounded-full">33%
+                            Complete</div>
+                    </div>
+                    <div class="h-2 bg-navy-700 rounded-full overflow-hidden">
+                        <div
+                            class="h-full bg-gradient-to-r from-brand-blue to-brand-teal w-1/3 shadow-[0_0_10px_rgba(99,102,241,0.5)]">
+                        </div>
+                    </div>
+                    <div
+                        class="flex justify-between mt-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">
+                        <span class="text-white">Account</span>
+                        <span>Health Profile</span>
+                        <span>Dashboard</span>
+                    </div>
+                </div>
+
+                <form id="signupForm" class="space-y-8">
+                    <!-- Role Selection -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 block">Register
+                            as</label>
+                        <div class="flex gap-4 p-2 bg-navy-800/80 rounded-[2rem] border border-slate-700">
+                            <button type="button"
+                                class="signup-role-btn flex-1 py-4 rounded-[1.5rem] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-all role-selected"
+                                data-role="customer">
+                                <i data-lucide="users" class="w-4 h-4"></i> Customer
+                            </button>
+                            <button type="button"
+                                class="signup-role-btn flex-1 py-4 rounded-[1.5rem] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-all text-slate-400 hover:text-white"
+                                data-role="admin">
+                                <i data-lucide="shield" class="w-4 h-4"></i> Admin
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="signupName" placeholder="John Doe"
+                                class="w-full input-dark rounded-xl py-3.5 px-4 text-sm" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="signupEmail" placeholder="john@example.com"
+                                class="w-full input-dark rounded-xl py-3.5 px-4 text-sm" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="signupPassword" placeholder="••••••••"
+                                class="w-full input-dark rounded-xl py-3.5 px-4 text-sm" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="signupConfirmPassword" placeholder="••••••••"
+                                class="w-full input-dark rounded-xl py-3.5 px-4 text-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="terms"
+                            class="w-5 h-5 rounded border-slate-700 bg-navy-800 text-brand-blue focus:ring-brand-blue accent-indigo-500">
+                        <label for="terms" class="text-sm text-slate-400 font-medium cursor-pointer">I agree to the <a
+                                href="#" class="text-brand-blue font-bold">Terms of Service</a> and <a href="#"
+                                class="text-brand-blue font-bold">Privacy Policy</a></label>
+                    </div>
+
+                    <button type="submit" id="signupBtn"
+                        class="w-full text-white py-4 rounded-xl font-bold btn-glow text-base flex items-center justify-center gap-2">
+                        Continue to Health Profile <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+
+                    <p class="text-center text-sm font-medium text-slate-400">Already have an account? <a
+                            href="javascript:void(0)" onclick="toggleScreens('signin')"
+                            class="text-brand-blue font-bold hover:underline">Sign In</a></p>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-10 z-10">
+        <div class="flex flex-col md:flex-row items-center justify-center gap-12 mb-8 opacity-50">
+            <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-300">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> <strong>Enterprise Encrypted</strong>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-300">
+                <i data-lucide="activity" class="w-4 h-4"></i> <strong>AI Health Compliance</strong>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-300">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> <strong>Real-time Sync</strong>
+            </div>
+        </div>
+        <div class="text-center">
+            <p class="text-[10px] text-slate-500 font-medium">&copy; 2026 HealthBite AI Management Systems. All
+                rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- API Client -->
+    <script src="../js/api.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+
+        // If already logged in, redirect
+        const existingUser = API.getUser();
+        if (existingUser && API.getToken()) {
+            window.location.href = existingUser.role === 'ADMIN' ? 'admin-foods.html' : 'dashboard.html';
+        }
+
+        let selectedSigninRole = 'customer';
+        let selectedSignupRole = 'USER';
+
+        // ─── Screen Toggle ───────────────────────────
+        function toggleScreens(target) {
+            const signin = document.getElementById('signinScreen');
+            const signup = document.getElementById('signupScreen');
+
+            if (target === 'signup') {
+                signin.classList.add('hidden', 'opacity-0', 'scale-95');
+                signup.classList.remove('hidden');
+                setTimeout(() => signup.classList.remove('opacity-0', 'scale-95'), 10);
+            } else {
+                signup.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    signup.classList.add('hidden');
+                    signin.classList.remove('hidden', 'opacity-0', 'scale-95');
+                }, 300);
+            }
+        }
+
+        // ─── Role Selection (Sign In) ────────────────
+        document.querySelectorAll('.signin-role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSigninRole = btn.getAttribute('data-role');
+                document.querySelectorAll('.signin-role-btn').forEach(b => {
+                    b.classList.remove('role-selected', 'ring-2', 'ring-brand-blue');
+                    const icon = b.querySelector('i');
+                    const span = b.querySelector('span');
+                    if (icon) { icon.classList.remove('text-white'); icon.classList.add('text-slate-400'); }
+                    if (span) { span.classList.remove('text-white'); span.classList.add('text-slate-400'); }
+                });
+                btn.classList.add('role-selected', 'ring-2', 'ring-brand-blue');
+                const icon = btn.querySelector('i');
+                const span = btn.querySelector('span');
+                if (icon) { icon.classList.remove('text-slate-400'); icon.classList.add('text-white'); }
+                if (span) { span.classList.remove('text-slate-400'); span.classList.add('text-white'); }
+                // Re-init lucide since we changed icons
+                if (window.lucide) lucide.createIcons();
+            });
+        });
+
+        // ─── Role Selection (Sign Up) ────────────────
+        document.querySelectorAll('.signup-role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const isAdmin = btn.getAttribute('data-role') === 'admin';
+                selectedSignupRole = isAdmin ? 'ADMIN' : 'USER';
+                document.querySelectorAll('.signup-role-btn').forEach(b => {
+                    b.classList.remove('role-selected', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('role-selected', 'text-white');
+                btn.classList.remove('text-slate-400');
+                if (window.lucide) lucide.createIcons();
+            });
+        });
+
+        // Set default role
+        const defaultBtn = document.querySelector('.signin-role-btn[data-role="customer"]');
+        if (defaultBtn) defaultBtn.click();
+
+        // ─── Alert Helpers ───────────────────────────
+        function showAlert(container, msg, type = 'error') {
+            const el = document.getElementById(container);
+            el.innerHTML = `<div class="alert-box alert-${type}">${msg}</div>`;
+            setTimeout(() => el.innerHTML = '', 5000);
+        }
+
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (loading) {
+                btn.dataset.originalText = btn.innerHTML;
+                btn.innerHTML = '<span class="spinner"></span> Please wait...';
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            } else {
+                btn.innerHTML = btn.dataset.originalText;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        // ─── Toggle Password Visibility ──────────────
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = btn.parentElement.querySelector('input');
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        });
+
+        // ─── Sign In ─────────────────────────────────
+        document.getElementById('signinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setLoading('signinBtn', true);
+
+            const email = document.getElementById('signinEmail').value;
+            const password = document.getElementById('signinPassword').value;
+
+            const res = await API.post('/auth/login', { email, password });
+
+            if (res.ok) {
+                API.saveAuth(res.data);
+                const user = res.data.user;
+                // Redirect based on role
+                if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+                    window.location.href = 'admin-foods.html';
+                } else if (!user.health_profile_completed) {
+                    window.location.href = 'health-profile.html';
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            } else {
+                showAlert('signinAlert', res.data.message || 'Invalid credentials');
+                setLoading('signinBtn', false);
+            }
+        });
+
+        // ─── Sign Up ─────────────────────────────────
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showAlert('signupAlert', 'Passwords do not match');
+                return;
+            }
+
+            if (!document.getElementById('terms').checked) {
+                showAlert('signupAlert', 'Please agree to the Terms of Service');
+                return;
+            }
+
+            setLoading('signupBtn', true);
+
+            const payload = { name, email, password };
+            if (selectedSignupRole === 'ADMIN') payload.role = 'ADMIN';
+
+            const res = await API.post('/auth/register', payload);
+
+            if (res.ok) {
+                API.saveAuth(res.data);
+                showAlert('signupAlert', 'Account created! Redirecting...', 'success');
+                const user = res.data.user;
+                setTimeout(() => {
+                    if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+                        window.location.href = 'admin-foods.html';
+                    } else {
+                        window.location.href = 'health-profile.html';
+                    }
+                }, 800);
+            } else {
+                const msg = res.data.details ? res.data.details.join('. ') : res.data.message;
+                showAlert('signupAlert', msg);
+                setLoading('signupBtn', false);
+            }
+        });
+    </script>
+</body>
+
+</html>

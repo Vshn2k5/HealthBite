@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — HealthBite</title>
+    <meta name="description" content="Create an account to start your healthy eating journey">
+    <link rel="stylesheet" href="../css/design-system.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass-card" id="registerCard">
+            <div class="auth-header">
+                <div class="logo">🍽️</div>
+                <h1>Create Account</h1>
+                <p>Start your healthy eating journey</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="registerForm" autocomplete="on">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input class="form-input" type="text" id="name" name="name" placeholder="Your full name" required
+                        autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-input" type="email" id="email" name="email" placeholder="you@example.com"
+                        required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-input" type="password" id="password" name="password"
+                        placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input class="form-input" type="password" id="confirmPassword" placeholder="Re-enter your password"
+                        required autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg" id="registerBtn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="login.html">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        if (API.isAuthenticated()) {
+            API.redirectByRole(API.getUser());
+        }
+
+        const form = document.getElementById('registerForm');
+        const btn = document.getElementById('registerBtn');
+        const alertContainer = document.getElementById('alertContainer');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                UI.showAlert(alertContainer, 'Passwords do not match');
+                return;
+            }
+
+            UI.setButtonLoading(btn, true);
+
+            const res = await API.post('/auth/register', { name, email, password });
+
+            if (res.ok) {
+                API.saveAuth(res.data);
+                UI.showAlert(alertContainer, 'Account created! Redirecting...', 'success');
+                setTimeout(() => API.redirectByRole(res.data.user), 800);
+            } else {
+                const msg = res.data.details
+                    ? res.data.details.join('. ')
+                    : res.data.message || 'Registration failed';
+                UI.showAlert(alertContainer, msg);
+                UI.setButtonLoading(btn, false);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Menu | HealthBite AI</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Design System -->
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+    <link rel="stylesheet" href="../css/pages/full-menu.css">
+    <link rel="stylesheet" href="../css/chatbot.css">
+
+    <style>
+        /* ── Layout ── */
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-dark-secondary);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748B;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* ── Main Content ── */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .main-content-inner {
+            display: flex;
+            gap: 24px;
+            padding: 24px 32px;
+        }
+
+        .food-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ── Top Header ── */
+        .page-header {
+            padding: 28px 32px 0;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .page-header h1 span {
+            color: var(--primary);
+        }
+
+        .page-header p {
+            color: #94A3B8;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        /* ── Category Tabs ── */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 20px 32px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 8px 20px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .category-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .category-tab.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        /* ── Severity Filter ── */
+        .severity-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 32px 16px;
+        }
+
+        .severity-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .severity-pill .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .severity-pill[data-severity="all"].active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .severity-pill[data-severity="safe"] .dot {
+            background: var(--success);
+        }
+
+        .severity-pill[data-severity="safe"].active {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .severity-pill[data-severity="moderate"] .dot {
+            background: var(--warning);
+        }
+
+        .severity-pill[data-severity="moderate"].active {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+            border-color: rgba(250, 204, 21, 0.3);
+        }
+
+        .severity-pill[data-severity="risky"] .dot {
+            background: var(--danger);
+        }
+
+        .severity-pill[data-severity="risky"].active {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* ── Food Card Grid ── */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .food-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeUp 0.3s ease forwards;
+        }
+
+        .food-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .food-card .food-image {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .food-card .food-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .food-card:hover .food-image img {
+            transform: scale(1.08);
+        }
+
+        .food-card .food-image .severity-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .severity-tag.safe {
+            background: rgba(34, 197, 94, 0.9);
+            color: #fff;
+        }
+
+        .severity-tag.moderate {
+            background: rgba(250, 204, 21, 0.9);
+            color: #0F172A;
+        }
+
+        .severity-tag.danger {
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+        }
+
+        .food-card .food-image .match-score {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .food-card .food-body {
+            padding: 16px;
+        }
+
+        .food-card .food-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        /* ── Nutrition Pills ── */
+        .nutrition-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .nutrition-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.06);
+            color: #CBD5E1;
+        }
+
+        .nutrition-pill i {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* ── Match Score Bar ── */
+        .match-bar-wrap {
+            margin-bottom: 12px;
+        }
+
+        .match-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+            margin-bottom: 4px;
+        }
+
+        .match-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .match-bar .fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .match-bar .fill.high {
+            background: var(--success);
+        }
+
+        .match-bar .fill.medium {
+            background: var(--warning);
+        }
+
+        .match-bar .fill.low {
+            background: var(--danger);
+        }
+
+        /* ── AI Analysis Box ── */
+        .ai-analysis {
+            background: rgba(37, 99, 235, 0.06);
+            border: 1px solid rgba(37, 99, 235, 0.15);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .ai-analysis .ai-label {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ai-analysis p {
+            font-size: 12px;
+            color: #94A3B8;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* ── Card Footer ── */
+        .food-card .food-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px 16px;
+        }
+
+        .food-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn.safe-btn {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .add-btn.safe-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .add-btn.caution-btn {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        .add-btn.caution-btn:hover {
+            background: rgba(250, 204, 21, 0.25);
+        }
+
+        .add-btn.danger-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .add-btn.danger-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        /* ── Right Sidebar: Health Guide ── */
+        .health-sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 24px;
+            height: fit-content;
+        }
+
+        .health-guide-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .health-guide-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guide-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .guide-item:last-child {
+            border-bottom: none;
+        }
+
+        .guide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .guide-item h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 2px;
+            color: #E2E8F0;
+        }
+
+        .guide-item p {
+            font-size: 11px;
+            color: #64748B;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .ai-engine-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(37, 99, 235, 0.06);
+            border: 1px solid rgba(37, 99, 235, 0.15);
+            border-radius: 10px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+            }
+        }
+
+        /* ── Risk Warning Modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-dark-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--card-radius);
+            padding: 32px;
+            max-width: 420px;
+            width: 90%;
+            animation: fadeIn 0.2s ease;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1200px) {
+            .health-sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                padding: 20px 16px 0;
+            }
+
+            .category-tabs {
+                padding: 16px;
+            }
+
+            .severity-filters {
+                padding: 0 16px 12px;
+            }
+
+            .main-content-inner {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box">
+                    <i data-lucide="utensils" style="color: white; width: 20px; height: 20px;"></i>
+                </div>
+                <h1>Health<span>Bite</span></h1>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main</div>
+                <a href="dashboard.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    Dashboard</a>
+                <a href="full-menu.html" class="active"><i data-lucide="utensils-crossed"
+                        style="width:18px;height:18px;"></i> Full Menu</a>
+                <a href="orders.html"><i data-lucide="shopping-bag" style="width:18px;height:18px;"></i> My Orders</a>
+                <a href="checkout.html"><i data-lucide="credit-card" style="width:18px;height:18px;"></i> Checkout</a>
+
+                <div class="nav-label">Health</div>
+                <a href="health-profile.html"><i data-lucide="heart-pulse" style="width:18px;height:18px;"></i> Health
+                    Profile</a>
+                <a href="health-analytics.html"><i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i>
+                    Analytics</a>
+                <a href="health-assistant.html"><i data-lucide="bot" style="width:18px;height:18px;"></i> AI
+                    Assistant</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex; align-items:center; gap:10px; background: rgba(255,255,255,0.04); border-radius:10px; padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="user" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                            id="sidebar-user">User</div>
+                        <div style="font-size:10px;color:#64748B;">Patient</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;" title="Sign Out"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Full <span>Menu</span></h1>
+                <p style="display:flex;align-items:center;gap:6px;">
+                    <i data-lucide="shield-check" style="width:14px;height:14px;color:var(--primary);"></i>
+                    Personalized health-safety analysis for every item
+                </p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="category-tabs" id="categoryTabs">
+                <button class="category-tab active" data-cat="all">All Items</button>
+                <button class="category-tab" data-cat="breakfast">Breakfast</button>
+                <button class="category-tab" data-cat="lunch">Lunch</button>
+                <button class="category-tab" data-cat="dinner">Dinner</button>
+                <button class="category-tab" data-cat="snacks">Snacks</button>
+                <button class="category-tab" data-cat="beverages">Beverages</button>
+            </div>
+
+            <!-- Severity Filters -->
+            <div class="severity-filters" id="severityFilters">
+                <button class="severity-pill active" data-severity="all">All</button>
+                <button class="severity-pill" data-severity="safe"><span class="dot"></span> Safe</button>
+                <button class="severity-pill" data-severity="moderate"><span class="dot"></span> Moderate</button>
+                <button class="severity-pill" data-severity="risky"><span class="dot"></span> High Risk</button>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="main-content-inner">
+                <!-- Food Grid -->
+                <div class="food-area">
+                    <div class="food-grid" id="foodGrid">
+                        <!-- Cards generated by JS -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" style="display:none; text-align:center; padding:60px 20px;">
+                        <i data-lucide="package-x"
+                            style="width:48px;height:48px;color:#475569;margin:0 auto 16px;display:block;"></i>
+                        <h3 style="font-size:18px;color:#94A3B8;margin-bottom:4px;">No items match your filters</h3>
+                        <p style="color:#64748B;font-size:13px;">Try adjusting your category or safety filters</p>
+                    </div>
+                </div>
+
+                <!-- Health Sidebar -->
+                <div class="health-sidebar">
+                    <!-- Health Safety Guide -->
+                    <div class="health-guide-card">
+                        <h3><i data-lucide="shield" style="width:16px;height:16px;color:var(--primary);"></i> Health
+                            Safety Guide</h3>
+
+                        <div class="guide-item">
+                            <div class="guide-dot" style="background: var(--success);"></div>
+                            <div>
+                                <h4>Safe for You</h4>
+                                <p>Low risk. Aligns with your dietary needs and health conditions.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-item">
+                            <div class="guide-dot" style="background: var(--warning);"></div>
+                            <div>
+                                <h4>Moderate Risk</h4>
+                                <p>Contains nutrients that may need monitoring based on your profile.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-item">
+                            <div class="guide-dot" style="background: var(--danger);"></div>
+                            <div>
+                                <h4>High Risk</h4>
+                                <p>Conflicts with your health conditions. AI recommends avoiding.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Engine Status -->
+                    <div class="health-guide-card">
+                        <h3><i data-lucide="brain" style="width:16px;height:16px;color:var(--primary);"></i> AI Analysis
+                            Engine</h3>
+                        <div class="ai-engine-status">
+                            <div class="pulse-dot"></div>
+                            <div>
+                                <div
+                                    style="font-size:11px;font-weight:700;color:#22C55E;text-transform:uppercase;letter-spacing:0.05em;">
+                                    Active</div>
+                                <div style="font-size:10px;color:#64748B;">Personalized risk scoring</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:12px;padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;">
+                            <div
+                                style="font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">
+                                Model</div>
+                            <div style="font-size:12px;color:#94A3B8;font-family:monospace;">HEALTH_RISK_v3.2</div>
+                        </div>
+                    </div>
+
+                    <!-- Medical Disclaimer -->
+                    <div
+                        style="display:flex;gap:8px;padding:12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:10px;">
+                        <i data-lucide="shield-alert"
+                            style="width:14px;height:14px;color:var(--danger);flex-shrink:0;margin-top:2px;"></i>
+                        <p style="font-size:10px;color:#94A3B8;margin:0;line-height:1.5;">
+                            <strong style="color:#EF4444;">Disclaimer:</strong> AI recommendations are based on your
+                            profile data and do not replace professional medical advice.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Warning Modal -->
+    <div class="modal-overlay" id="riskModal">
+        <div class="modal-content">
+            <div style="text-align:center;margin-bottom:20px;">
+                <div
+                    style="width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <i data-lucide="alert-triangle" style="width:28px;height:28px;color:var(--danger);"></i>
+                </div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:4px;">Health Risk Warning</h3>
+                <p style="font-size:13px;color:#94A3B8;margin:0;" id="riskModalMsg">This item has been flagged as
+                    potentially harmful based on your health profile.</p>
+            </div>
+            <div style="display:flex;gap:12px;">
+                <button onclick="closeRiskModal()" class="btn-secondary"
+                    style="flex:1;justify-content:center;">Cancel</button>
+                <button onclick="confirmRiskAdd()"
+                    style="flex:1;background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">Add
+                    Anyway</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script>
+        // ─── MOCK FOOD DATA ───
+        const FOODS = [
+            { id: 1, name: 'Grilled Chicken Bowl', category: 'lunch', price: 280, cal: 420, sugar: 3, protein: 38, severity: 'safe', match: 95, img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop', analysis: 'High protein, low sugar. Excellent for your metabolic profile.' },
+            { id: 2, name: 'Quinoa Veggie Salad', category: 'lunch', price: 240, cal: 310, sugar: 5, protein: 12, severity: 'safe', match: 92, img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop', analysis: 'Rich in fiber, low glycemic index. Supports glucose stability.' },
+            { id: 3, name: 'Oatmeal Berry Bowl', category: 'breakfast', price: 180, cal: 290, sugar: 14, protein: 8, severity: 'safe', match: 88, img: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=400&h=300&fit=crop', analysis: 'Balanced breakfast option. Natural sugars from berries.' },
+            { id: 4, name: 'Spicy Chicken Pasta', category: 'dinner', price: 310, cal: 680, sugar: 12, protein: 28, severity: 'moderate', match: 62, img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&h=300&fit=crop', analysis: 'Elevated sodium from sauce. Monitor sodium intake today.' },
+            { id: 5, name: 'BBQ Glazed Ribs', category: 'dinner', price: 420, cal: 850, sugar: 45, protein: 32, severity: 'risky', match: 28, img: 'https://images.unsplash.com/photo-1544025162-d7669d26563d?w=400&h=300&fit=crop', analysis: 'Very high sugar from BBQ glaze. Conflicts with diabetic profile.' },
+            { id: 6, name: 'Green Smoothie', category: 'beverages', price: 150, cal: 140, sugar: 18, protein: 4, severity: 'safe', match: 85, img: 'https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=400&h=300&fit=crop', analysis: 'Nutrient-dense with spinach and kale. Good for daily minerals.' },
+            { id: 7, name: 'Chocolate Brownie', category: 'snacks', price: 120, cal: 450, sugar: 38, protein: 5, severity: 'risky', match: 18, img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop', analysis: 'Excessive sugar content. High risk for blood glucose spike.' },
+            { id: 8, name: 'Greek Yogurt Parfait', category: 'breakfast', price: 190, cal: 220, sugar: 12, protein: 15, severity: 'safe', match: 90, img: 'https://images.unsplash.com/photo-1488477181946-6428a029177b?w=400&h=300&fit=crop', analysis: 'Good protein source with probiotics. Moderate natural sugars.' },
+            { id: 9, name: 'Egg Fried Rice', category: 'lunch', price: 200, cal: 520, sugar: 6, protein: 18, severity: 'moderate', match: 55, img: 'https://images.unsplash.com/photo-1626555806689-fb53641fbdec?w=400&h=300&fit=crop', analysis: 'Elevated saturated fats from cooking oil. Moderate portion recommended.' },
+            { id: 10, name: 'Avocado Toast', category: 'breakfast', price: 220, cal: 340, sugar: 4, protein: 10, severity: 'safe', match: 87, img: 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=400&h=300&fit=crop', analysis: 'Heart-healthy fats from avocado. Low glycemic impact.' },
+            { id: 11, name: 'Masala Chai', category: 'beverages', price: 60, cal: 80, sugar: 10, protein: 2, severity: 'safe', match: 82, img: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400&h=300&fit=crop', analysis: 'Low calorie warm beverage. Antioxidant-rich spices.' },
+            { id: 12, name: 'Butter Chicken', category: 'dinner', price: 350, cal: 750, sugar: 8, protein: 35, severity: 'moderate', match: 52, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=300&fit=crop', analysis: 'High saturated fat from butter cream. Limit portion size.' }
+        ];
+
+        let activeCategory = 'all';
+        let activeSeverity = 'all';
+        let pendingRiskItem = null;
+
+        // ─── RENDER ───
+        function renderMenu() {
+            const grid = document.getElementById('foodGrid');
+            const empty = document.getElementById('emptyState');
+
+            const filtered = FOODS.filter(f => {
+                if (activeCategory !== 'all' && f.category !== activeCategory) return false;
+                if (activeSeverity !== 'all' && f.severity !== activeSeverity) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            grid.innerHTML = filtered.map((f, i) => `
+                <div class="food-card" style="animation-delay: ${i * 0.05}s">
+                    <div class="food-image">
+                        <img src="${f.img}" alt="${f.name}" loading="lazy">
+                        <div class="severity-tag ${f.severity === 'risky' ? 'danger' : f.severity}">
+                            ${f.severity === 'safe' ? '✓ Safe' : f.severity === 'moderate' ? '⚠ Moderate' : '⚠ High Risk'}
+                        </div>
+                        <div class="match-score">
+                            <i data-lucide="target" style="width:10px;height:10px;"></i>
+                            ${f.match}% Match
+                        </div>
+                    </div>
+                    <div class="food-body">
+                        <div class="food-name">${f.name}</div>
+                        <div class="nutrition-pills">
+                            <div class="nutrition-pill"><i data-lucide="flame"></i>${f.cal} cal</div>
+                            <div class="nutrition-pill"><i data-lucide="candy"></i>${f.sugar}g sugar</div>
+                            <div class="nutrition-pill"><i data-lucide="beef"></i>${f.protein}g protein</div>
+                        </div>
+                        <div class="match-bar-wrap">
+                            <div class="match-bar-label">
+                                <span>Health Match</span>
+                                <span style="color: ${f.match >= 70 ? 'var(--success)' : f.match >= 40 ? 'var(--warning)' : 'var(--danger)'};">${f.match}%</span>
+                            </div>
+                            <div class="match-bar">
+                                <div class="fill ${f.match >= 70 ? 'high' : f.match >= 40 ? 'medium' : 'low'}" style="width: ${f.match}%;"></div>
+                            </div>
+                        </div>
+                        <div class="ai-analysis">
+                            <div class="ai-label"><i data-lucide="sparkles" style="width:10px;height:10px;"></i> AI Analysis</div>
+                            <p>${f.analysis}</p>
+                        </div>
+                    </div>
+                    <div class="food-footer">
+                        <div class="food-price">₹${f.price}</div>
+                        <button class="add-btn ${f.severity === 'safe' ? 'safe-btn' : f.severity === 'moderate' ? 'caution-btn' : 'danger-btn'}"
+                                onclick="${f.severity === 'risky' ? `showRiskModal(${f.id})` : `addToCart(${f.id})`}">
+                            <i data-lucide="${f.severity === 'risky' ? 'alert-triangle' : 'plus'}" style="width:14px;height:14px;"></i>
+                            ${f.severity === 'risky' ? 'Risky' : 'Add'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // ─── FILTERS ───
+        document.getElementById('categoryTabs').addEventListener('click', e => {
+            const tab = e.target.closest('.category-tab');
+            if (!tab) return;
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeCategory = tab.dataset.cat;
+            renderMenu();
+        });
+
+        document.getElementById('severityFilters').addEventListener('click', e => {
+            const pill = e.target.closest('.severity-pill');
+            if (!pill) return;
+            document.querySelectorAll('.severity-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activeSeverity = pill.dataset.severity;
+            renderMenu();
+        });
+
+        // ─── CART ACTIONS ───
+        function addToCart(id) {
+            const food = FOODS.find(f => f.id === id);
+            if (!food) return;
+            // Store in localStorage cart
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(c => c.id === id);
+            if (existing) { existing.qty++; }
+            else { cart.push({ ...food, qty: 1 }); }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            showToast(`${food.name} added to cart`);
+        }
+
+        function showRiskModal(id) {
+            pendingRiskItem = id;
+            const food = FOODS.find(f => f.id === id);
+            document.getElementById('riskModalMsg').textContent = `"${food.name}" has been flagged as potentially harmful based on your health profile. ${food.analysis}`;
+            document.getElementById('riskModal').classList.add('show');
+        }
+
+        function closeRiskModal() {
+            document.getElementById('riskModal').classList.remove('show');
+            pendingRiskItem = null;
+        }
+
+        function confirmRiskAdd() {
+            if (pendingRiskItem) addToCart(pendingRiskItem);
+            closeRiskModal();
+        }
+
+        // ─── TOAST ───
+        function showToast(msg) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--primary-gradient);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 32px rgba(37,99,235,0.3);opacity:0;transition:all 0.3s ease;z-index:200;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(20px)';
+            }, 2500);
+        }
+
+        // ─── INIT ───
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            lucide.createIcons();
+
+            // Set user name
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user?.name) document.getElementById('sidebar-user').textContent = user.name;
+            } catch (e) { }
+        });
+    </script>
+</body>
+
+</html>

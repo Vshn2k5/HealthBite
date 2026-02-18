@@ -1,0 +1,84 @@
+/* === AUTH PAGE STYLES === */
+
+/* Login Page Promotional Glass Card (Left Side) */
+.login-promo-card {
+    background: rgba(238, 162, 76, 0.85) !important;
+    /* Dark navy glass */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-card:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5);
+    transform: translateY(-2px);
+}
+
+.login-promo-card:hover {
+    background: rgba(238, 162, 76, 0.95) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 25px 50px -12px rgba(238, 162, 76, 0.5);
+}
+
+/* Alternative color options - uncomment to use:
+   
+   Option 1: Dark blue glass
+   background: rgba(30, 58, 138, 0.75) !important;
+   
+   Option 2: Purple glass  
+   background: rgba(88, 28, 135, 0.75) !important;
+   
+   Option 3: Teal glass (current default from stitch-tokens)
+   background: rgba(29, 228, 235, 0.15) !important;
+   
+   Option 4: Brand blue glass
+   background: rgba(59, 130, 246, 0.25) !important;
+*/
+
+.btn-glow {
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0);
+}
+
+.btn-glow:hover {
+    box-shadow: 0 0 20px rgba(0, 93, 243, 0.4);
+    transform: translateY(-1px);
+}
+
+.input-dark {
+    background: #e4e6eb67;
+    border: 1px solid #0c3468;
+    transition: all 0.2s ease;
+    color: #1e293b;
+    /* Dark text for readability on light input bg */
+}
+
+/* Ensure placeholder is visible */
+.input-dark::placeholder {
+    color: #2a70d1c7;
+}
+
+.input-dark:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    background: #ffffff;
+}
+
+.screen-transition {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.role-selected {
+    background: #2d8af3 !important;
+    border-color: #3676dd !important;
+    color: white !important;
+}
+
+.role-selected i {
+    color: white !important;
+}

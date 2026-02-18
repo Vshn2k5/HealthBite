@@ -1,0 +1,159 @@
+/* Chatbot Page & Component Styles - White Snow Red Sun Theme */
+
+.chat-bubble-user {
+    background: linear-gradient(135deg, #FF4B2B 0%, #FF416C 100%);
+    /* Red Sun */
+    box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+    border-bottom-right-radius: 4px;
+    color: white !important;
+}
+
+.chat-bubble-bot {
+    background: rgba(255, 255, 255, 0.85);
+    /* White Snow Glass */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #1E293B;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.explain-card {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 16px;
+    margin-top: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.03);
+}
+
+.explain-header {
+    background: white;
+    padding: 10px 14px;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.explain-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.insight-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid transparent;
+}
+
+.insight-item.green {
+    border-color: #DCFCE7;
+    background: #F0FDF4;
+}
+
+.insight-item.orange {
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+
+.insight-item.blue {
+    border-color: #DBEAFE;
+    background: #EFF6FF;
+}
+
+.insight-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.insight-item.green .insight-icon {
+    background: #BBF7D0;
+    color: #15803D;
+}
+
+.insight-item.orange .insight-icon {
+    background: #FED7AA;
+    color: #9A3412;
+}
+
+.insight-item.blue .insight-icon {
+    background: #BFDBFE;
+    color: #1D4ED8;
+}
+
+.insight-text h4 {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: #1E293B;
+}
+
+.insight-text p {
+    font-size: 12px;
+    color: #64748B;
+    line-height: 1.4;
+}
+
+.card-footer {
+    padding: 8px 14px;
+    background: #F1F5F9;
+    border-top: 1px solid #E2E8F0;
+    font-size: 10px;
+    font-family: monospace;
+    color: #94A3B8;
+    text-align: right;
+}
+
+.quick-action-chip {
+    white-space: nowrap;
+    background: white;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.quick-action-chip:hover {
+    border-color: #3B82F6;
+    color: #3B82F6;
+    background: #EFF6FF;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1);
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.msg-animate {
+    animation: slideIn 0.3s ease-out forwards;
+}

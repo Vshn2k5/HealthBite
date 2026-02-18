@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Profile | HealthBite AI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 900: '#0f0c29', 800: '#1a1a2e', 700: '#16213e' },
+                        brand: { blue: '#6366f1', glow: 'rgba(99,102,241,0.5)', green: '#10b981', teal: '#0d7377', yellow: '#f59e0b', red: '#ef4444' }
+                    },
+                    fontFamily: { display: ['Outfit', 'sans-serif'], sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+    <link rel="stylesheet" href="../css/pages/health_profile.css">
+    <link rel="stylesheet" href="../css/chatbot.css">
+    <style>
+        .input-dark {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #e2e8f0;
+            transition: all .2s
+        }
+
+        .input-dark::placeholder {
+            color: rgba(148, 163, 184, 0.6)
+        }
+
+        .input-dark:focus {
+            border-color: #6366f1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(255, 255, 255, 0.08)
+        }
+
+        .disease-card.selected {
+            border-color: #6366f1 !important;
+            background: rgba(99, 102, 241, 0.08) !important;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15)
+        }
+
+        .fade-enter {
+            animation: fadeUp .5s ease both
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .alert-box {
+            padding: .75rem 1rem;
+            border-radius: .75rem;
+            margin-bottom: 1rem;
+            font-size: .875rem;
+            animation: fadeUp .3s ease
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7
+        }
+    </style>
+</head>
+
+<body class="flex h-screen overflow-hidden antialiased selection:bg-brand-blue selection:text-white">
+
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 flex-col glass-panel z-20 h-full border-r border-white/5 sidebar-nav">
+        <div class="p-6 flex items-center space-x-3">
+            <div
+                class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-blue/20">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h2 class="font-display font-bold text-xl tracking-tight text-white">Health<span
+                        class="text-brand-blue">Bite</span></h2>
+                <span class="text-[10px] uppercase tracking-wider text-indigo-300/60 font-semibold">AI Powered</span>
+            </div>
+        </div>
+        <nav class="flex-1 px-2 space-y-1 mt-6">
+            <a href="dashboard.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="home" class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Home</span>
+            </a>
+            <a href="full-menu.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="layout-grid"
+                    class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Full Menu</span>
+            </a>
+            <a href="health-profile.html"
+                class="nav-item active flex items-center px-4 py-3 text-white bg-white/5 rounded-lg transition group">
+                <i data-lucide="user-cog" class="w-5 h-5 mr-3 text-brand-blue transition-colors"></i><span
+                    class="font-medium">Health Profile</span>
+            </a>
+            <a href="orders.html"
+                class="nav-item flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition group">
+                <i data-lucide="clipboard-list"
+                    class="w-5 h-5 mr-3 group-hover:text-brand-blue transition-colors"></i><span
+                    class="font-medium">Orders</span>
+            </a>
+        </nav>
+        <div class="px-2 pb-2">
+            <a href="#" id="signOutBtn"
+                class="nav-item flex items-center px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition group">
+                <i data-lucide="log-out" class="w-5 h-5 mr-3 transition-colors"></i><span class="font-medium">Sign
+                    Out</span>
+            </a>
+        </div>
+        <div class="p-4 border-t border-white/5" id="sidebar-user-panel">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-brand-blue/20 flex items-center justify-center text-brand-blue font-bold"
+                    id="userInitial">U</div>
+                <div class="flex-1">
+                    <div class="text-sm font-medium text-white" id="userName">Loading...</div>
+                    <div class="text-[10px] text-slate-500 uppercase tracking-wider" id="userRole">User</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full relative overflow-y-auto w-full">
+
+        <!-- Header -->
+        <header class="pt-8 pb-4 px-6 md:px-10 border-b border-white/5 bg-navy-900/95 backdrop-blur-md">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-6">
+                <div>
+                    <h1 class="text-3xl md:text-4xl text-white mb-1.5">
+                        Health <span class="text-brand-blue">Profile</span>
+                    </h1>
+                    <p class="text-sm font-medium text-slate-400">Configure your medical data for AI-tailored
+                        recommendations</p>
+                </div>
+            </div>
+        </header>
+
+        <div id="alertContainer" class="px-6 md:px-10 pt-4"></div>
+
+        <div class="max-w-7xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- RIGHT SIDEBAR (Live Risk Preview) -->
+            <aside class="lg:col-span-4 lg:order-2 space-y-8">
+                <div class="glass-card rounded-xl p-8 sticky top-10 border border-white/5 shadow-xl">
+                    <h3 class="text-xl font-bold mb-8 flex items-center gap-3 text-white">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-brand-blue"></i>
+                        AI Health Analysis
+                    </h3>
+                    <!-- Risk Score Ring -->
+                    <div class="flex flex-col items-center justify-center mb-10 relative">
+                        <svg class="w-44 h-44 transform -rotate-90">
+                            <circle cx="88" cy="88" r="75" stroke="#1e293b" stroke-width="14" fill="transparent" />
+                            <circle id="riskRing" cx="88" cy="88" r="75" stroke="#6366f1" stroke-width="14"
+                                fill="transparent" stroke-dasharray="471" stroke-dashoffset="471"
+                                class="transition-all duration-1000 ease-out" stroke-linecap="round" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="riskScoreValue" class="text-5xl font-bold text-white tracking-tighter">0</span>
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-2">Risk
+                                Score</span>
+                        </div>
+                    </div>
+                    <!-- Insights -->
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-xl bg-orange-500/10 border border-orange-500/20 hidden" id="bmiWarning">
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="alert-triangle" class="w-6 h-6 text-orange-400 shrink-0"></i>
+                                <div>
+                                    <h4 class="text-sm font-bold text-orange-200">BMI Attention Needed</h4>
+                                    <p class="text-xs text-orange-200/70 mt-1.5 leading-relaxed">Current metrics
+                                        indicate a higher than average BMI. Menu will adjust automatically.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-5 rounded-xl bg-brand-blue/10 border border-brand-blue/20">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[10px] font-bold text-brand-blue uppercase tracking-wider">ML
+                                    Confidence</span>
+                                <span class="text-xs font-mono font-bold text-brand-blue">94.2%</span>
+                            </div>
+                            <div class="h-2 w-full bg-navy-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-brand-blue to-brand-teal w-[94%]"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 font-bold mt-3 text-right uppercase tracking-tighter">
+                                Based on 12M+ clinical data points</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN FORM -->
+            <div class="lg:col-span-8 lg:order-1 space-y-8">
+
+                <!-- SECTION 1: BIOMETRICS -->
+                <section class="fade-enter" style="animation-delay: 0.1s;">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-white">
+                        <span
+                            class="w-8 h-8 rounded-lg bg-brand-blue/20 text-brand-blue flex items-center justify-center text-xs font-bold border border-brand-blue/30">1</span>
+                        Basic Biometrics
+                    </h2>
+                    <div
+                        class="glass-card rounded-xl p-8 grid grid-cols-1 md:grid-cols-2 gap-8 shadow-md border border-white/5">
+                        <div class="space-y-3">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Age</label>
+                            <input type="number" id="age"
+                                class="w-full input-dark rounded-xl px-5 py-3 min-h-[48px] border-white/10"
+                                placeholder="e.g. 28">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Gender</label>
+                            <select id="gender"
+                                class="w-full input-dark rounded-xl px-5 py-3 min-h-[48px] border-white/10">
+                                <option value="">Select</option>
+                                <option value="MALE">Male</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Height
+                                (cm)</label>
+                            <input type="number" id="height"
+                                class="w-full input-dark rounded-xl px-5 py-3 min-h-[48px] border-white/10"
+                                placeholder="e.g. 175">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest">Weight
+                                (kg)</label>
+                            <input type="number" id="weight"
+                                class="w-full input-dark rounded-xl px-5 py-3 min-h-[48px] border-white/10"
+                                placeholder="e.g. 70">
+                        </div>
+                        <!-- BMI Display -->
+                        <div
+                            class="md:col-span-2 p-6 rounded-xl bg-white/5 flex items-center justify-between border border-white/5 shadow-inner">
+                            <div>
+                                <span class="text-xs text-slate-500 font-bold uppercase tracking-widest">Calculated
+                                    BMI</span>
+                                <div class="flex items-baseline gap-3 mt-1">
+                                    <span id="bmiValue" class="text-3xl font-bold text-white tracking-tight">--</span>
+                                    <span id="bmiLabel"
+                                        class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-white/5 uppercase">Wait...</span>
+                                </div>
+                            </div>
+                            <div
+                                class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
+                                <i data-lucide="scale" class="w-7 h-7 text-slate-400 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: CHRONIC CONDITIONS -->
+                <section class="fade-enter" style="animation-delay: 0.2s;">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-white">
+                        <span
+                            class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-xs font-bold border border-emerald-500/30">2</span>
+                        Clinical Conditions
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-4">
+                        <!-- Diabetes -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="DIABETES">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-rose-500/15 flex items-center justify-center mb-4 border border-rose-500/20">
+                                <i data-lucide="droplet" class="w-6 h-6 text-rose-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Diabetes</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">Type 1 or
+                                Type 2</p>
+                        </div>
+                        <!-- Hypertension -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="HYPERTENSION">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-orange-500/15 flex items-center justify-center mb-4 border border-orange-500/20">
+                                <i data-lucide="activity" class="w-6 h-6 text-orange-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Hypertension</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">High Blood
+                                Pressure</p>
+                        </div>
+                        <!-- Cholesterol -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="CHOLESTEROL">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-yellow-500/15 flex items-center justify-center mb-4 border border-yellow-500/20">
+                                <i data-lucide="egg" class="w-6 h-6 text-yellow-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Cholesterol</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">Lipid
+                                Profile Issues</p>
+                        </div>
+                        <!-- Thyroid -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="THYROID">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-purple-500/15 flex items-center justify-center mb-4 border border-purple-500/20">
+                                <i data-lucide="library" class="w-6 h-6 text-purple-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Thyroid</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">
+                                Hyper/Hypothyroidism</p>
+                        </div>
+                        <!-- Anemia -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="ANEMIA">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-sky-500/15 flex items-center justify-center mb-4 border border-sky-500/20">
+                                <i data-lucide="heart-pulse" class="w-6 h-6 text-sky-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Anemia</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">Iron /
+                                Hemoglobin</p>
+                        </div>
+                        <!-- Obesity -->
+                        <div class="disease-card glass-card rounded-xl p-6 cursor-pointer relative group transition-all hover:scale-[1.02] border border-white/5 shadow-md"
+                            data-disease="OBESITY">
+                            <div
+                                class="absolute top-4 right-4 opacity-0 group-[.selected]:opacity-100 transition-opacity">
+                                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-blue"></i>
+                            </div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4 border border-emerald-500/20">
+                                <i data-lucide="weight" class="w-6 h-6 text-emerald-500"></i>
+                            </div>
+                            <h4 class="font-bold text-white">Obesity</h4>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1.5">Weight
+                                Management</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: DYNAMIC DISEASE PANELS -->
+                <section id="dynamicPanelsContainer" class="space-y-4">
+
+                    <!-- Diabetes Panel -->
+                    <div id="panel-DIABETES"
+                        class="hidden glass-card rounded-xl p-6 border-l-4 border-l-rose-500 shadow-md">
+                        <h4 class="font-bold mb-6 flex items-center gap-3 text-rose-500">
+                            <i data-lucide="droplet" class="w-6 h-6"></i> Diabetes Configuration
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Fasting
+                                    Sugar (mg/dL)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="DIABETES" data-key="fasting_glucose" placeholder="e.g. 110">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">HbA1c
+                                    (%)</label>
+                                <input type="number" step="0.1"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="DIABETES" data-key="hba1c" placeholder="e.g. 6.5">
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <label
+                                class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Severity</label>
+                            <input type="range" min="1" max="3" value="1" data-disease="DIABETES"
+                                class="severity-slider w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500">
+                            <div
+                                class="flex justify-between text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                                <span>Controlled</span><span>Moderate</span><span class="text-rose-500">Critical</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hypertension Panel -->
+                    <div id="panel-HYPERTENSION"
+                        class="hidden glass-card rounded-xl p-6 border-l-4 border-l-orange-500 shadow-md">
+                        <h4 class="font-bold mb-6 flex items-center gap-3 text-orange-500">
+                            <i data-lucide="activity" class="w-6 h-6"></i> BP Configuration
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Systolic
+                                    (mmHg)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="HYPERTENSION" data-key="systolic" placeholder="e.g. 130">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Diastolic
+                                    (mmHg)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="HYPERTENSION" data-key="diastolic" placeholder="e.g. 85">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cholesterol Panel -->
+                    <div id="panel-CHOLESTEROL"
+                        class="hidden glass-card rounded-xl p-6 border-l-4 border-l-yellow-500 shadow-md">
+                        <h4 class="font-bold mb-6 flex items-center gap-3 text-yellow-500">
+                            <i data-lucide="egg" class="w-6 h-6"></i> Cholesterol Configuration
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">LDL
+                                    (Bad)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="CHOLESTEROL" data-key="ldl" placeholder="mg/dL">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">HDL
+                                    (Good)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="CHOLESTEROL" data-key="hdl" placeholder="mg/dL">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thyroid Panel -->
+                    <div id="panel-THYROID"
+                        class="hidden glass-card rounded-xl p-6 border-l-4 border-l-purple-500 shadow-md">
+                        <h4 class="font-bold mb-6 flex items-center gap-3 text-purple-500">
+                            <i data-lucide="library" class="w-6 h-6"></i> Thyroid Configuration
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">TSH
+                                    (mIU/L)</label>
+                                <input type="number" step="0.1"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="THYROID" data-key="tsh" placeholder="e.g. 3.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anemia Panel -->
+                    <div id="panel-ANEMIA"
+                        class="hidden glass-card rounded-xl p-6 border-l-4 border-l-sky-500 shadow-md">
+                        <h4 class="font-bold mb-6 flex items-center gap-3 text-sky-500">
+                            <i data-lucide="heart-pulse" class="w-6 h-6"></i> Anemia Configuration
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Hemoglobin
+                                    (g/dL)</label>
+                                <input type="number" step="0.1"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="ANEMIA" data-key="hemoglobin" placeholder="e.g. 12.5">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Iron
+                                    (µg/dL)</label>
+                                <input type="number"
+                                    class="w-full input-dark rounded-xl p-3 min-h-[48px] text-sm border-white/10 disease-input"
+                                    data-disease="ANEMIA" data-key="iron" placeholder="e.g. 80">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activity Level -->
+                <section class="fade-enter" style="animation-delay: 0.3s;">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-white">
+                        <span
+                            class="w-8 h-8 rounded-lg bg-brand-teal/20 text-brand-teal flex items-center justify-center text-xs font-bold border border-brand-teal/30">3</span>
+                        Activity Level
+                    </h2>
+                    <div class="glass-card rounded-xl p-8 border border-white/5 shadow-md">
+                        <select id="activity"
+                            class="w-full input-dark rounded-xl px-5 py-3 min-h-[48px] border-white/10">
+                            <option value="SEDENTARY">Sedentary (little or no exercise)</option>
+                            <option value="LIGHT">Light (1-3 days/week)</option>
+                            <option value="MODERATE" selected>Moderate (3-5 days/week)</option>
+                            <option value="ACTIVE">Active (6-7 days/week)</option>
+                            <option value="VERY_ACTIVE">Very Active (intense daily)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Submit Bar -->
+                <div
+                    class="sticky bottom-6 left-0 right-0 z-40 bg-navy-900/95 backdrop-blur-md rounded-2xl p-5 border border-brand-blue/30 shadow-2xl shadow-brand-blue/20">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <span class="text-slate-400 text-sm font-medium" id="statusText">Fill in your details
+                            above</span>
+                        <button id="saveBtn"
+                            class="w-full md:w-auto bg-gradient-to-r from-brand-blue to-brand-teal text-white px-10 py-4 rounded-full font-bold text-lg flex items-center justify-center gap-3 transition-all shadow-lg shadow-brand-blue/25 hover:scale-[1.02] active:scale-[0.98] min-h-[60px]">
+                            <span>Submit & Generate Menu</span>
+                            <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success Toast -->
+                <div id="successToast"
+                    class="hidden fixed bottom-6 right-6 bg-emerald-500 text-white px-6 py-4 rounded-xl shadow-lg shadow-emerald-500/30 flex items-center gap-3 z-50 fade-in">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    <span>Profile saved! Redirecting...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script src="../js/health_profile.js"></script>
+</body>
+
+</html>

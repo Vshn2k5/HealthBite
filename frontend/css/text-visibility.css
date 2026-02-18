@@ -1,0 +1,563 @@
+/* Text Visibility Enhancement - Ensures all text is clearly visible on any background */
+
+/* =====================================================
+   GLOBAL TEXT VISIBILITY UTILITIES
+   ===================================================== */
+
+/* Text Shadow for better readability on varied backgrounds */
+.text-shadow-sm {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.text-shadow-md {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.text-shadow-lg {
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* High contrast text for light backgrounds */
+.text-dark-contrast {
+    color: #0f172a !important;
+    text-shadow: none;
+}
+
+/* High contrast text for dark backgrounds */
+.text-light-contrast {
+    color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* =====================================================
+   NAVBAR & HEADER TEXT - Always visible
+   ===================================================== */
+
+/* Navbar links - ensure visibility on gradient backgrounds */
+nav a,
+nav span,
+nav .nav-link,
+header span,
+header h1,
+header h2,
+header p {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Brand logo text */
+.font-display,
+.font-bold {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* =====================================================
+   FORM LABELS & INPUTS
+   ===================================================== */
+
+/* Labels must be very readable */
+label,
+.form-label,
+[class*="text-slate-500"],
+[class*="text-slate-400"],
+[class*="text-slate-600"],
+[class*="text-slate-700"],
+[class*="text-slate-800"] {
+    font-weight: 600 !important;
+}
+
+/* Glass panel labels - dark text for visibility */
+.glass-panel label,
+.glass-card label,
+.glass-panel .text-slate-500,
+.glass-card .text-slate-500,
+.glass-panel .text-slate-400,
+.glass-card .text-slate-400 {
+    color: #1e293b !important;
+    text-shadow: none;
+}
+
+/* Dark input labels need to be visible */
+.input-dark+label,
+label+.input-dark {
+    color: #cbd5e1 !important;
+    /* Slate-300 for visibility on dark */
+}
+
+/* =====================================================
+   STANDARDIZED INPUT FIELDS & FORM BOXES
+   ===================================================== */
+
+:root {
+    --form-input-bg: rgba(15, 23, 42, 0.4);
+    --form-input-border: rgba(255, 255, 255, 0.1);
+    --form-input-text: #ffffff;
+    --form-input-focus-bg: rgba(15, 23, 42, 0.6);
+    --form-label-color: #94a3b8;
+}
+
+/* Base Input Styling - Clean and Consistent */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="date"],
+select,
+textarea,
+.input-dark,
+.form-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: var(--form-input-bg) !important;
+    border: 1px solid var(--form-input-border) !important;
+    border-radius: 12px !important;
+    color: var(--form-input-text) !important;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* Light Theme Overrides (For Health Assistant and Bright Panels) */
+.bg-white input,
+.bg-slate-50 input,
+.bg-slate-100 input,
+.light-theme input,
+.bg-white select,
+.bg-slate-50 select,
+.bg-white textarea,
+.bg-slate-50 textarea {
+    --form-input-bg: #ffffff;
+    --form-input-border: #e2e8f0;
+    --form-input-text: #1e293b;
+    --form-input-focus-bg: #ffffff;
+    --form-label-color: #64748b;
+}
+
+/* Textarea Specific */
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Focus State - Prominent Blue Glow */
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="tel"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus,
+.input-dark:focus,
+.form-input:focus {
+    border-color: #3b82f6 !important;
+    background: var(--form-input-focus-bg) !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+}
+
+/* Hover State */
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover,
+input[type="tel"]:hover,
+input[type="url"]:hover,
+input[type="date"]:hover,
+select:hover,
+textarea:hover,
+.input-dark:hover,
+.form-input:hover {
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Disabled State */
+input:disabled,
+select:disabled,
+textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Select Dropdown Styling */
+select {
+    cursor: pointer;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+/* Select Options */
+select option {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    padding: 12px 16px;
+}
+
+/* Form Container Spacing */
+.form-group,
+.form-box,
+.input-group {
+    margin-bottom: 20px;
+}
+
+.form-group label,
+.form-box label {
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* Input with Icons Alignment */
+.relative i+input,
+.relative .lucide+input {
+    padding-left: 48px !important;
+}
+
+.relative i,
+.relative .lucide {
+    transition: color 0.2s ease;
+}
+
+.relative:focus-within i,
+.relative:focus-within .lucide {
+    color: #3b82f6 !important;
+}
+
+/* Input in Glass Container Adaptations */
+.glass-card input,
+.glass-panel input {
+    --form-input-bg: rgba(255, 255, 255, 0.03);
+    --form-input-border: rgba(255, 255, 255, 0.08);
+}
+
+
+/* =====================================================
+   GLASS PANELS - Ensure dark text on bright glass
+   ===================================================== */
+
+.glass-panel,
+.glass-card {
+    /* Default dark text for readability on glass */
+    color: #ff8800;
+}
+
+.glass-panel h1,
+.glass-panel h2,
+.glass-panel h3,
+.glass-panel h4,
+.glass-panel p,
+.glass-panel span,
+.glass-panel label,
+.glass-card h1,
+.glass-card h2,
+.glass-card h3,
+.glass-card h4,
+.glass-card p,
+.glass-card span,
+.glass-card label {
+    color: #0f172a;
+}
+
+/* Specifically styled elements inside glass should remain styled */
+.glass-panel .text-brand-blue,
+.glass-card .text-brand-blue {
+    color: #2563eb !important;
+}
+
+.glass-panel .text-rose-500,
+.glass-card .text-rose-500 {
+    color: #e11d48 !important;
+}
+
+.glass-panel .text-orange-500,
+.glass-card .text-orange-500 {
+    color: #ea580c !important;
+}
+
+.glass-panel .text-yellow-500,
+.glass-card .text-yellow-500 {
+    color: #ca8a04 !important;
+}
+
+.glass-panel .text-emerald-500,
+.glass-card .text-emerald-500 {
+    color: #059669 !important;
+}
+
+.glass-panel .text-purple-500,
+.glass-card .text-purple-500 {
+    color: #7c3aed !important;
+}
+
+/* =====================================================
+   FORM LABELS - Clean and Readable
+   ===================================================== */
+
+label,
+.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8 !important;
+    margin-bottom: 8px;
+}
+
+/* Labels in Dark Containers */
+.bg-navy-900 label,
+.bg-navy-800 label,
+.bg-navy-700 label,
+[class*="bg-navy-"] label {
+    color: #cbd5e1 !important;
+}
+
+/* Labels in Light Glass Containers */
+.glass-card label,
+.glass-panel label {
+    color: #475569 !important;
+}
+
+/* =====================================================
+   PLACEHOLDERS IN INPUTS - Visible and Subtle
+   ===================================================== */
+
+input::placeholder,
+textarea::placeholder,
+select::placeholder {
+    color: #64748b !important;
+    opacity: 0.6;
+    font-weight: 400;
+}
+
+input:focus::placeholder,
+textarea:focus::placeholder {
+    opacity: 0.4;
+}
+
+/* =====================================================
+   FOOTER TEXT
+   ===================================================== */
+
+footer,
+footer p,
+footer span,
+footer div {
+    color: #1e293b;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+footer strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+/* =====================================================
+   BUTTON TEXT - Always visible
+   ===================================================== */
+
+button,
+.btn,
+.btn-primary,
+.btn-cta,
+[type="submit"],
+[type="button"] {
+    font-weight: 600;
+}
+
+/* Primary buttons - white text */
+.btn-primary,
+.bg-brand-blue,
+.bg-blue-500,
+.bg-blue-600,
+[class*="bg-brand-blue"] {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* =====================================================
+   SIDEBAR TEXT
+   ===================================================== */
+
+aside,
+aside a,
+aside span,
+aside h2,
+aside h3,
+aside .nav-item {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+aside .text-slate-400 {
+    color: #cbd5e1 !important;
+}
+
+/* =====================================================
+   CARD CONTENT TEXT
+   ===================================================== */
+
+/* Food cards - ensure text visibility */
+.food-title {
+    color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Card subtitles and meta text */
+.card .text-xs,
+.glass-card .text-xs {
+    font-weight: 500;
+}
+
+/* =====================================================
+   BADGE TEXT
+   ===================================================== */
+
+.badge,
+[class*="badge-"],
+.severity-badge,
+[class*="severity-badge"] {
+    font-weight: 700;
+    text-shadow: none;
+}
+
+/* =====================================================
+   TOOLTIP & HELPER TEXT
+   ===================================================== */
+
+.helper-text,
+.helper-success,
+.helper-warning,
+.helper-danger,
+[class*="text-[10px]"],
+[class*="text-[11px]"] {
+    font-weight: 500;
+}
+
+/* =====================================================
+   DARK MODE SIDEBAR CONTENT
+   ===================================================== */
+
+/* For dark sidebar/panels that need white text */
+.bg-navy-900 *,
+.bg-navy-800 *,
+[class*="bg-navy-"] * {
+    color: #e2e8f0;
+}
+
+/* Override for specific colored text */
+[class*="bg-navy-"] .text-brand-blue {
+    color: #60a5fa !important;
+}
+
+[class*="bg-navy-"] .text-red-400,
+[class*="bg-navy-"] .text-brand-red {
+    color: #f87171 !important;
+}
+
+[class*="bg-navy-"] .text-green-400,
+[class*="bg-navy-"] .text-brand-green {
+    color: #4ade80 !important;
+}
+
+[class*="bg-navy-"] .text-yellow-400,
+[class*="bg-navy-"] .text-brand-yellow {
+    color: #facc15 !important;
+}
+
+/* =====================================================
+   PROGRESS INDICATORS
+   ===================================================== */
+
+/* Step indicators */
+.step-badge,
+[class*="Step"] {
+    font-weight: 700;
+}
+
+/* Progress bar text */
+.progress-text {
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* =====================================================
+   MODALS
+   ===================================================== */
+
+#risk-modal h3,
+#risk-modal p,
+#risk-modal span {
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+#risk-modal .text-red-400 {
+    color: #f87171 !important;
+}
+
+/* =====================================================
+   TOAST NOTIFICATIONS
+   ===================================================== */
+
+#successToast,
+.toast {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* =====================================================
+   BMI & HEALTH INDICATORS
+   ===================================================== */
+
+#bmiValue,
+#riskScoreValue,
+.health-score {
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+#bmiLabel {
+    font-weight: 600;
+}
+
+/* =====================================================
+   AI INSIGHT BOXES
+   ===================================================== */
+
+[class*="AI Insight"],
+[class*="AI analysis"],
+.ai-insight {
+    font-weight: 500;
+}
+
+/* =====================================================
+   ACCESSIBILITY - High Contrast Mode Enhancement
+   ===================================================== */
+
+@media (prefers-contrast: high) {
+
+    .glass-panel,
+    .glass-card {
+        background: rgba(255, 255, 255, 0.9) !important;
+        color: #ca4f4f !important;
+    }
+
+    .glass-panel *,
+    .glass-card * {
+        color: #00000085 !important;
+    }
+
+    button,
+    .btn {
+        border: 2px solid currentColor !important;
+    }
+}

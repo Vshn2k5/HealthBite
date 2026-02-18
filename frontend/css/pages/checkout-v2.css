@@ -1,0 +1,562 @@
+/**
+ * Module 4: Order & Secure Payment System
+ * HealthBite AI - STITCH Design System Extension
+ * Version: 2.0 - Complete Redesign
+ */
+
+:root {
+    --stitch-primary: #3b82f6;
+    --stitch-primary-glow: rgba(59, 130, 246, 0.4);
+    --stitch-success: #10b981;
+    --stitch-warning: #f59e0b;
+    --stitch-danger: #ef4444;
+    --stitch-glass-bg: rgba(15, 23, 42, 0.6);
+    --stitch-glass-border: rgba(255, 255, 255, 0.08);
+    --radius-full: 9999px;
+    --radius-xl: 20px;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --transition-base: 0.3s ease;
+    --transition-fast: 0.2s ease;
+}
+
+/* === CHECKOUT LAYOUT === */
+.checkout-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+@media (min-width: 1024px) {
+    .checkout-container {
+        grid-template-columns: 1fr 400px;
+        gap: 32px;
+    }
+}
+
+/* === STEPPER === */
+.checkout-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+    background: var(--stitch-glass-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px solid var(--stitch-glass-border);
+    margin-bottom: 24px;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.step-circle i {
+    width: 18px;
+    height: 18px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.step-item.active .step-circle {
+    background: var(--stitch-primary);
+    border-color: var(--stitch-primary);
+    box-shadow: 0 0 15px var(--stitch-primary-glow);
+}
+
+.step-item.active .step-circle i {
+    color: white;
+}
+
+.step-item.completed .step-circle {
+    background: var(--stitch-success);
+    border-color: var(--stitch-success);
+}
+
+.step-item.completed .step-circle i {
+    color: white;
+}
+
+.step-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 0.5px;
+}
+
+.step-item.active .step-label {
+    color: var(--stitch-primary);
+}
+
+.step-item.completed .step-label {
+    color: var(--stitch-success);
+}
+
+.step-connector {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 0 -20px;
+    position: relative;
+    top: -12px;
+}
+
+.step-connector.completed {
+    background: var(--stitch-success);
+}
+
+/* === CART SECTION === */
+.cart-section {
+    background: var(--stitch-glass-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px solid var(--stitch-glass-border);
+    overflow: hidden;
+}
+
+.cart-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--stitch-glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cart-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-count {
+    background: var(--stitch-primary);
+    color: white;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 99px;
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--stitch-glass-border);
+    transition: background 0.2s;
+}
+
+.cart-item:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.cart-item.danger-pulse {
+    animation: danger-glow 2s infinite;
+}
+
+@keyframes danger-glow {
+
+    0%,
+    100% {
+        border-left: 4px solid var(--stitch-danger);
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    50% {
+        border-left: 4px solid #f87171;
+        background: rgba(239, 68, 68, 0.1);
+    }
+}
+
+.item-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+}
+
+.item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.badge.safe {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+
+.badge.warn {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+.badge.danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.quantity-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.qty-btn:hover {
+    background: var(--stitch-primary);
+    border-color: var(--stitch-primary);
+}
+
+/* === NUTRITION SIDE PANEL === */
+.nutrition-impact-card {
+    background: var(--stitch-glass-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px solid var(--stitch-glass-border);
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+}
+
+.impact-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.impact-header h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.risk-summary {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.risk-summary.low {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.risk-summary.med {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.risk-summary.high {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.nutrient-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 8px 0 16px 0;
+}
+
+.bar-fill {
+    height: 100%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bar-fill.normal {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.bar-fill.warning {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.bar-fill.critical {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* === AI EXPLANATION === */
+.ai-explanation {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+    border-left: 3px solid var(--stitch-primary);
+}
+
+.ai-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 12px;
+}
+
+/* === MODAL & SUCCESS === */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 13, 23, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: var(--navy-800);
+    width: 90%;
+    max-width: 480px;
+    border-radius: 24px;
+    border: 1px solid var(--stitch-glass-border);
+    padding: 32px;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+/* SUCCESS TICK ANIMATION */
+.success-checkmark {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+}
+
+.check-icon {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    border-radius: 50%;
+    box-sizing: content-box;
+    border: 4px solid var(--stitch-success);
+}
+
+.check-icon::before {
+    top: 3px;
+    left: -2px;
+    width: 30px;
+    transform-origin: 100% 50%;
+    border-radius: 100px 0 0 100px;
+}
+
+.check-icon::after {
+    top: 0;
+    left: 30px;
+    width: 60px;
+    transform-origin: 0 50%;
+    border-radius: 0 100px 100px 0;
+    animation: rotate-circle 4.25s ease-in;
+}
+
+.check-icon .icon-line {
+    height: 5px;
+    background-color: var(--stitch-success);
+    display: block;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 10;
+}
+
+.check-icon .icon-line.line-tip {
+    top: 46px;
+    left: 14px;
+    width: 25px;
+    transform: rotate(45deg);
+    animation: icon-line-tip 0.75s;
+}
+
+.check-icon .icon-line.line-long {
+    top: 38px;
+    right: 8px;
+    width: 47px;
+    transform: rotate(-45deg);
+    animation: icon-line-long 0.75s;
+}
+
+.check-icon .icon-circle {
+    top: -4px;
+    left: -4px;
+    z-index: 10;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid rgba(16, 185, 129, 0.2);
+    box-sizing: content-box;
+    position: absolute;
+}
+
+@keyframes icon-line-tip {
+    0% {
+        width: 0;
+        left: 1px;
+        top: 19px;
+    }
+
+    54% {
+        width: 0;
+        left: 1px;
+        top: 19px;
+    }
+
+    70% {
+        width: 50px;
+        left: -8px;
+        top: 37px;
+    }
+
+    84% {
+        width: 17px;
+        left: 21px;
+        top: 48px;
+    }
+
+    100% {
+        width: 25px;
+        left: 14px;
+        top: 46px;
+    }
+}
+
+@keyframes icon-line-long {
+    0% {
+        width: 0;
+        right: 46px;
+        top: 54px;
+    }
+
+    65% {
+        width: 0;
+        right: 46px;
+        top: 54px;
+    }
+
+    84% {
+        width: 55px;
+        right: 0px;
+        top: 35px;
+    }
+
+    100% {
+        width: 47px;
+        right: 8px;
+        top: 38px;
+    }
+}
+
+/* === BUTTONS === */
+.btn-primary {
+    background: linear-gradient(135deg, var(--stitch-primary), #60a5fa);
+    color: white;
+    font-weight: 700;
+    padding: 14px 28px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px var(--stitch-primary-glow);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--stitch-primary-glow);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+}

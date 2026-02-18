@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Management | HealthBite Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+
+    <style>
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Admin Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background: #0C1222;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-brand .admin-tag {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: rgba(37, 99, 235, 0.15);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: auto;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #475569;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Main */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #0B1121;
+        }
+
+        /* Header */
+        .admin-header {
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(11, 17, 33, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .admin-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .admin-header h1 span {
+            color: var(--primary);
+        }
+
+        .content-area {
+            padding: 24px 32px 48px;
+        }
+
+        /* Controls row */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .filter-tab {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .filter-tab.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px 14px;
+            width: 260px;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #E2E8F0;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .search-box input::placeholder {
+            color: #475569;
+        }
+
+        /* Menu Item Row */
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item-row {
+            display: grid;
+            grid-template-columns: 3fr 1.2fr 1fr 1fr 80px 80px;
+            gap: 16px;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item-row:hover {
+            background: rgba(17, 24, 39, 0.9);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .menu-item-row.high-risk {
+            border-left: 3px solid var(--danger);
+        }
+
+        /* Item details cell */
+        .item-details {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .item-details img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .item-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 2px;
+        }
+
+        .item-details .item-cat {
+            font-size: 11px;
+            color: #64748B;
+        }
+
+        .item-details .item-sku {
+            font-size: 10px;
+            color: #475569;
+            font-family: monospace;
+        }
+
+        /* Nutrition bars */
+        .nutrition-mini {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nutri-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nutri-bar-bg {
+            width: 6px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .nutri-bar-fill {
+            width: 100%;
+            border-radius: 3px;
+        }
+
+        .nutri-label {
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+        }
+
+        .nutri-value {
+            font-size: 9px;
+            color: #94A3B8;
+            font-weight: 600;
+        }
+
+        /* Safety badge */
+        .safety-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .safety-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .safety-badge.safe {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .safety-badge.moderate {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+        }
+
+        .safety-badge.risky {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Stock */
+        .stock-meter {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stock-text {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stock-bar {
+            height: 4px;
+            width: 60px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .stock-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        /* Toggle */
+        .toggle-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .toggle {
+            width: 40px;
+            height: 22px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle.on {
+            background: var(--success);
+        }
+
+        .toggle .knob {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle.on .knob {
+            left: 20px;
+        }
+
+        /* Actions */
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(37, 99, 235, 0.2);
+        }
+
+        /* Table header */
+        .menu-list-header {
+            display: grid;
+            grid-template-columns: 3fr 1.2fr 1fr 1fr 80px 80px;
+            gap: 16px;
+            padding: 0 20px 12px;
+        }
+
+        .menu-list-header span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #475569;
+        }
+
+        @media (max-width: 1200px) {
+
+            .menu-item-row,
+            .menu-list-header {
+                grid-template-columns: 2fr 1fr 1fr;
+            }
+
+            .nutrition-mini,
+            .item-details .item-sku {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+
+            .menu-item-row {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-list-header {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box"><i data-lucide="shield" style="color:#fff;width:20px;height:20px;"></i></div>
+                <h1>Health<span>Bite</span></h1>
+                <span class="admin-tag">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Overview</div>
+                <a href="admin-dashboard.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    Dashboard</a>
+                <div class="nav-label">Management</div>
+                <a href="admin-foods.html"><i data-lucide="utensils-crossed" style="width:18px;height:18px;"></i> Food
+                    Items</a>
+                <a href="admin-menu.html" class="active"><i data-lucide="book-open" style="width:18px;height:18px;"></i>
+                    Menu</a>
+                <a href="admin-inventory.html"><i data-lucide="warehouse" style="width:18px;height:18px;"></i>
+                    Inventory</a>
+                <div class="nav-label">Intelligence</div>
+                <a href="#"><i data-lucide="users" style="width:18px;height:18px;"></i> Users</a>
+                <a href="#"><i data-lucide="brain" style="width:18px;height:18px;"></i> AI Models</a>
+                <a href="#"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="shield" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;">Admin</div>
+                        <div style="font-size:10px;color:#64748B;">Super Admin</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <div class="admin-header">
+                <div>
+                    <h1>Menu <span>Management</span></h1>
+                    <p style="font-size:13px;color:#64748B;margin:0;">Manage active menu items and availability</p>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn-cta" style="border-radius:10px;padding:10px 20px;font-size:13px;">
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i> Add to Menu
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="controls-row">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-cat="all">All Items</button>
+                        <button class="filter-tab" data-cat="main">Main Course</button>
+                        <button class="filter-tab" data-cat="snacks">Snacks</button>
+                        <button class="filter-tab" data-cat="beverages">Beverages</button>
+                        <button class="filter-tab" data-cat="desserts">Desserts</button>
+                    </div>
+                    <div class="search-box">
+                        <i data-lucide="search" style="width:16px;height:16px;color:#475569;"></i>
+                        <input type="text" placeholder="Search menu items..." id="searchInput">
+                    </div>
+                </div>
+
+                <div class="menu-list-header">
+                    <span>Item Details</span>
+                    <span>Nutrition</span>
+                    <span>Safety</span>
+                    <span>Stock</span>
+                    <span style="text-align:center;">Status</span>
+                    <span>Action</span>
+                </div>
+
+                <div class="menu-list" id="menuList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const MENU_ITEMS = [
+            { id: 1, name: 'Grilled Chicken Bowl', cat: 'Main Course', sku: 'SKU-201', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop', cal: 420, sugar: 3, protein: 38, safety: 'safe', stock: 85, active: true },
+            { id: 2, name: 'BBQ Glazed Ribs', cat: 'Main Course', sku: 'SKU-892', img: 'https://images.unsplash.com/photo-1544025162-d7669d26563d?w=100&h=100&fit=crop', cal: 850, sugar: 45, protein: 32, safety: 'risky', stock: 42, active: true },
+            { id: 3, name: 'Quinoa Veggie Salad', cat: 'Main Course', sku: 'SKU-305', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=100&h=100&fit=crop', cal: 310, sugar: 5, protein: 12, safety: 'safe', stock: 68, active: true },
+            { id: 4, name: 'Chocolate Brownie', cat: 'Desserts', sku: 'SKU-410', img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=100&h=100&fit=crop', cal: 450, sugar: 38, protein: 5, safety: 'risky', stock: 90, active: true },
+            { id: 5, name: 'Green Smoothie', cat: 'Beverages', sku: 'SKU-115', img: 'https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=100&h=100&fit=crop', cal: 140, sugar: 18, protein: 4, safety: 'safe', stock: 55, active: true },
+            { id: 6, name: 'Butter Chicken', cat: 'Main Course', sku: 'SKU-722', img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=100&h=100&fit=crop', cal: 750, sugar: 8, protein: 35, safety: 'moderate', stock: 32, active: false },
+            { id: 7, name: 'Masala Chai', cat: 'Beverages', sku: 'SKU-090', img: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=100&h=100&fit=crop', cal: 80, sugar: 10, protein: 2, safety: 'safe', stock: 100, active: true },
+            { id: 8, name: 'Egg Fried Rice', cat: 'Main Course', sku: 'SKU-531', img: 'https://images.unsplash.com/photo-1626555806689-fb53641fbdec?w=100&h=100&fit=crop', cal: 520, sugar: 6, protein: 18, safety: 'moderate', stock: 48, active: true },
+        ];
+
+        function renderMenu(items) {
+            document.getElementById('menuList').innerHTML = items.map(item => {
+                const calPct = Math.min(item.cal / 900 * 100, 100);
+                const sugPct = Math.min(item.sugar / 50 * 100, 100);
+                const proPct = Math.min(item.protein / 40 * 100, 100);
+                const stockColor = item.stock > 50 ? 'var(--success)' : item.stock > 20 ? 'var(--warning)' : 'var(--danger)';
+
+                return `
+                <div class="menu-item-row ${item.safety === 'risky' ? 'high-risk' : ''}">
+                    <div class="item-details">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div>
+                            <h4>${item.name}</h4>
+                            <div class="item-cat">${item.cat}</div>
+                            <div class="item-sku">#${item.sku}</div>
+                        </div>
+                    </div>
+                    <div class="nutrition-mini">
+                        <div class="nutri-col">
+                            <div class="nutri-bar-bg"><div class="nutri-bar-fill" style="height:${calPct}%;background:#F97316;"></div></div>
+                            <span class="nutri-value">${item.cal}</span>
+                            <span class="nutri-label">Cal</span>
+                        </div>
+                        <div class="nutri-col">
+                            <div class="nutri-bar-bg"><div class="nutri-bar-fill" style="height:${sugPct}%;background:${item.sugar > 25 ? 'var(--danger)' : 'var(--warning)'};"></div></div>
+                            <span class="nutri-value">${item.sugar}g</span>
+                            <span class="nutri-label">Sug</span>
+                        </div>
+                        <div class="nutri-col">
+                            <div class="nutri-bar-bg"><div class="nutri-bar-fill" style="height:${proPct}%;background:var(--primary);"></div></div>
+                            <span class="nutri-value">${item.protein}g</span>
+                            <span class="nutri-label">Pro</span>
+                        </div>
+                    </div>
+                    <div class="safety-col">
+                        <span class="safety-badge ${item.safety}">${item.safety === 'safe' ? '✓ Safe' : item.safety === 'moderate' ? '⚠ Moderate' : '⚠ High Risk'}</span>
+                    </div>
+                    <div class="stock-meter">
+                        <span class="stock-text" style="color:${stockColor};">${item.stock}%</span>
+                        <div class="stock-bar"><div class="stock-fill" style="width:${item.stock}%;background:${stockColor};"></div></div>
+                    </div>
+                    <div class="toggle-wrap">
+                        <div class="toggle ${item.active ? 'on' : ''}" onclick="toggleItem(${item.id}, this)"><div class="knob"></div></div>
+                    </div>
+                    <div style="display:flex;justify-content:center;">
+                        <button class="action-btn" title="Edit"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleItem(id, el) {
+            el.classList.toggle('on');
+            const item = MENU_ITEMS.find(i => i.id === id);
+            if (item) item.active = !item.active;
+        }
+
+        // Filter tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const cat = tab.dataset.cat;
+                const filtered = cat === 'all' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat.toLowerCase().includes(cat));
+                renderMenu(filtered);
+            });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', e => {
+            const q = e.target.value.toLowerCase();
+            renderMenu(MENU_ITEMS.filter(i => i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)));
+        });
+
+        document.addEventListener('DOMContentLoaded', () => { renderMenu(MENU_ITEMS); lucide.createIcons(); });
+    </script>
+    <script src="../js/api.js"></script>
+</body>
+
+</html>

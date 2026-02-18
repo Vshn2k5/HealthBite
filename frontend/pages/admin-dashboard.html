@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | HealthBite AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+
+    <style>
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Admin Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background: #0C1222;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-brand .admin-tag {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: rgba(37, 99, 235, 0.15);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: auto;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #475569;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Main */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #0B1121;
+        }
+
+        /* Header */
+        .admin-header {
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(11, 17, 33, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .admin-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .admin-header h1 span {
+            color: var(--primary);
+        }
+
+        .content-area {
+            padding: 24px 32px 48px;
+        }
+
+        /* Stats Strip */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-badge.up {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .stat-badge.critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            animation: pulseRed 2s infinite;
+        }
+
+        @keyframes pulseRed {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+        }
+
+        /* Grid layout for charts/tables */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-header .period-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .period-btn {
+            padding: 4px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 11px;
+            font-weight: 600;
+            background: transparent;
+            color: #64748B;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .period-btn.active {
+            background: var(--primary-gradient);
+            color: #fff;
+        }
+
+        .chart-container {
+            height: 220px;
+        }
+
+        /* System Intelligence */
+        .intel-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .intel-item:last-child {
+            border-bottom: none;
+        }
+
+        .intel-label {
+            font-size: 13px;
+            color: #94A3B8;
+        }
+
+        .intel-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .intel-bar {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-left: 12px;
+        }
+
+        .intel-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        /* High Risk Table */
+        .risk-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .risk-table th {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #475569;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .risk-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 13px;
+            color: #CBD5E1;
+            vertical-align: middle;
+        }
+
+        .risk-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .food-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .food-cell img {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .food-cell span {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .flag-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .flag-badge.sugar {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+        }
+
+        .flag-badge.sodium {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .flag-badge.fat {
+            background: rgba(249, 115, 22, 0.15);
+            color: #F97316;
+        }
+
+        .risk-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .review-btn {
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .review-btn:hover {
+            background: rgba(37, 99, 235, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+
+            .stats-strip {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .admin-header,
+            .content-area {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box"><i data-lucide="shield" style="color:#fff;width:20px;height:20px;"></i></div>
+                <h1>Health<span>Bite</span></h1>
+                <span class="admin-tag">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Overview</div>
+                <a href="admin-dashboard.html" class="active"><i data-lucide="layout-dashboard"
+                        style="width:18px;height:18px;"></i> Dashboard</a>
+                <div class="nav-label">Management</div>
+                <a href="admin-foods.html"><i data-lucide="utensils-crossed" style="width:18px;height:18px;"></i> Food
+                    Items</a>
+                <a href="admin-menu.html"><i data-lucide="book-open" style="width:18px;height:18px;"></i> Menu</a>
+                <a href="admin-inventory.html"><i data-lucide="warehouse" style="width:18px;height:18px;"></i>
+                    Inventory</a>
+                <div class="nav-label">Intelligence</div>
+                <a href="#"><i data-lucide="users" style="width:18px;height:18px;"></i> Users</a>
+                <a href="#"><i data-lucide="brain" style="width:18px;height:18px;"></i> AI Models</a>
+                <a href="#"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="shield" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;" id="admin-name">Admin</div>
+                        <div style="font-size:10px;color:#64748B;">Super Admin</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <!-- Header -->
+            <div class="admin-header">
+                <div>
+                    <h1>Admin <span>Dashboard</span></h1>
+                    <p style="font-size:13px;color:#64748B;margin:0;">System overview and AI health monitoring</p>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn-cta" style="border-radius:10px;padding:10px 20px;font-size:13px;">
+                        <i data-lucide="file-bar-chart" style="width:14px;height:14px;"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Stats Strip -->
+                <div class="stats-strip">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.2);"><i
+                                    data-lucide="shopping-bag" style="width:20px;height:20px;color:var(--primary);"></i>
+                            </div>
+                            <div class="stat-badge up"><i data-lucide="trending-up" style="width:10px;height:10px;"></i>
+                                +12%</div>
+                        </div>
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Orders Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.2);"><i
+                                    data-lucide="indian-rupee" style="width:20px;height:20px;color:var(--success);"></i>
+                            </div>
+                            <div class="stat-badge up"><i data-lucide="trending-up" style="width:10px;height:10px;"></i>
+                                +8%</div>
+                        </div>
+                        <div class="stat-value">₹42,850</div>
+                        <div class="stat-label">Daily Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.2);"><i
+                                    data-lucide="alert-triangle"
+                                    style="width:20px;height:20px;color:var(--danger);"></i></div>
+                            <div class="stat-badge critical"><i data-lucide="alert-circle"
+                                    style="width:10px;height:10px;"></i> Critical</div>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Risk Alerts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.2);"><i
+                                    data-lucide="server" style="width:20px;height:20px;color:var(--success);"></i></div>
+                            <span
+                                style="font-size:10px;font-weight:700;color:var(--success);display:flex;align-items:center;gap:4px;">
+                                <span style="width:6px;height:6px;border-radius:50%;background:var(--success);"></span>
+                                Healthy
+                            </span>
+                        </div>
+                        <div class="stat-value">99.2%</div>
+                        <div class="stat-label">System Health</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- User Health Trends Chart -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i data-lucide="activity" style="width:18px;height:18px;color:var(--primary);"></i> User
+                                Health Trends</h3>
+                            <div class="period-tabs">
+                                <button class="period-btn active">7D</button>
+                                <button class="period-btn">14D</button>
+                                <button class="period-btn">30D</button>
+                            </div>
+                        </div>
+                        <div class="chart-container"><canvas id="healthTrendChart"></canvas></div>
+                    </div>
+
+                    <!-- System Intelligence -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i data-lucide="cpu" style="width:18px;height:18px;color:var(--primary);"></i> System
+                                Intelligence</h3>
+                        </div>
+
+                        <div class="intel-item">
+                            <span class="intel-label">ML Accuracy</span>
+                            <div style="display:flex;align-items:center;">
+                                <span class="intel-value" style="color:var(--success);">96.8%</span>
+                                <div class="intel-bar">
+                                    <div class="intel-fill" style="width:96.8%;background:var(--success);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="intel-item">
+                            <span class="intel-label">API Uptime</span>
+                            <div style="display:flex;align-items:center;">
+                                <span class="intel-value" style="color:var(--primary);">99.9%</span>
+                                <div class="intel-bar">
+                                    <div class="intel-fill" style="width:99.9%;background:var(--primary);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="intel-item">
+                            <span class="intel-label">Server Load</span>
+                            <div style="display:flex;align-items:center;">
+                                <span class="intel-value" style="color:var(--warning);">42%</span>
+                                <div class="intel-bar">
+                                    <div class="intel-fill" style="width:42%;background:var(--warning);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="intel-item">
+                            <span class="intel-label">Risk Detection</span>
+                            <div style="display:flex;align-items:center;">
+                                <span class="intel-value" style="color:var(--primary);">Active</span>
+                                <span
+                                    style="width:6px;height:6px;border-radius:50%;background:var(--success);margin-left:8px;box-shadow:0 0 8px var(--success);"></span>
+                            </div>
+                        </div>
+                        <div class="intel-item">
+                            <span class="intel-label">Data Points Today</span>
+                            <div style="display:flex;align-items:center;">
+                                <span class="intel-value">12,847</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- High Risk Flags Table -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i data-lucide="alert-triangle" style="width:18px;height:18px;color:var(--danger);"></i>
+                            High-Risk Food Flags</h3>
+                        <span
+                            style="font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.1em;">Flagged
+                            by AI</span>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table class="risk-table">
+                            <thead>
+                                <tr>
+                                    <th>Food Item</th>
+                                    <th>Flag Type</th>
+                                    <th>Risk Level</th>
+                                    <th>Affected Users</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="food-cell">
+                                            <img src="https://images.unsplash.com/photo-1544025162-d7669d26563d?w=60&h=60&fit=crop"
+                                                alt="BBQ Ribs">
+                                            <span>BBQ Glazed Ribs</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="flag-badge sugar">High Sugar</span></td>
+                                    <td><span class="risk-dot" style="background:var(--danger);"></span> Critical</td>
+                                    <td>23 diabetic users</td>
+                                    <td><button class="review-btn">Review</button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="food-cell">
+                                            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=60&h=60&fit=crop"
+                                                alt="Brownie">
+                                            <span>Chocolate Brownie</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="flag-badge sugar">Excess Sugar</span></td>
+                                    <td><span class="risk-dot" style="background:var(--danger);"></span> High</td>
+                                    <td>18 users at risk</td>
+                                    <td><button class="review-btn">Review</button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="food-cell">
+                                            <img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=60&h=60&fit=crop"
+                                                alt="Butter Chicken">
+                                            <span>Butter Chicken</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="flag-badge fat">High Fat</span></td>
+                                    <td><span class="risk-dot" style="background:var(--warning);"></span> Moderate</td>
+                                    <td>12 cardiac users</td>
+                                    <td><button class="review-btn">Review</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        Chart.defaults.color = '#64748B';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.04)';
+        Chart.defaults.font.family = 'Inter';
+
+        new Chart(document.getElementById('healthTrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    { data: [82, 84, 85, 83, 86, 88, 89], label: 'Health Score', borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#2563EB' },
+                    { data: [2100, 1950, 2300, 2050, 1900, 2200, 2100], label: 'Avg Calories', borderColor: '#0EA5E9', borderDash: [5, 5], tension: 0.4, borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 6, padding: 20, font: { size: 10, weight: '600' } } } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { font: { size: 10 } }, suggestedMin: 70, suggestedMax: 100 },
+                    y1: { position: 'right', grid: { display: false }, ticks: { font: { size: 10 }, callback: v => v + ' cal' }, suggestedMin: 1500, suggestedMax: 2500 },
+                    x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user?.name) document.getElementById('admin-name').textContent = user.name;
+            } catch (e) { }
+        });
+    </script>
+    <script src="../js/api.js"></script>
+</body>
+
+</html>

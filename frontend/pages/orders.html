@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History | HealthBite AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+    <link rel="stylesheet" href="../css/pages/orders.css">
+    <link rel="stylesheet" href="../css/chatbot.css">
+
+    <style>
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar — same as full-menu */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-dark-secondary);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748B;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Main */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .orders-header {
+            padding: 28px 32px;
+        }
+
+        .orders-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .orders-header h1 span {
+            color: var(--primary);
+        }
+
+        .orders-header .subtitle {
+            color: #94A3B8;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        /* Filter tabs */
+        .order-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 32px 20px;
+        }
+
+        .order-tab {
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .order-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .order-tab.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Orders list */
+        .orders-list {
+            padding: 0 32px 40px;
+        }
+
+        /* Order card */
+        .order-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .order-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .order-card.completed {
+            opacity: 0.8;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .order-id-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .order-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .order-icon.preparing {
+            background: rgba(250, 204, 21, 0.15);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+            color: var(--warning);
+        }
+
+        .order-icon.delivered {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .order-id-block h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 2px;
+        }
+
+        .order-id-block .order-meta {
+            font-size: 11px;
+            color: #64748B;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .order-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge.preparing {
+            background: rgba(250, 204, 21, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+        }
+
+        .status-badge.delivered {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .pulse-dot-sm {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .pulse-dot-sm.amber {
+            background: var(--warning);
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(250, 204, 21, 0);
+            }
+        }
+
+        .order-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* Order items */
+        .order-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+
+        .order-item img {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .order-item h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 2px;
+        }
+
+        .order-item p {
+            font-size: 11px;
+            color: #64748B;
+            margin: 0;
+        }
+
+        /* Progress bar */
+        .progress-wrap {
+            margin-bottom: 16px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .progress-labels .eta {
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Order actions */
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .order-actions button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #CBD5E1;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .btn-fill {
+            background: var(--primary-gradient);
+            border: none;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-fill:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Completed stacked avatars */
+        .stacked-imgs {
+            display: flex;
+        }
+
+        .stacked-imgs img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--bg-dark);
+            margin-left: -10px;
+        }
+
+        .stacked-imgs img:first-child {
+            margin-left: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .orders-header,
+            .order-tabs,
+            .orders-list {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .order-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box"><i data-lucide="utensils" style="color:#fff;width:20px;height:20px;"></i></div>
+                <h1>Health<span>Bite</span></h1>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main</div>
+                <a href="dashboard.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    Dashboard</a>
+                <a href="full-menu.html"><i data-lucide="utensils-crossed" style="width:18px;height:18px;"></i> Full
+                    Menu</a>
+                <a href="orders.html" class="active"><i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>
+                    My Orders</a>
+                <a href="checkout.html"><i data-lucide="credit-card" style="width:18px;height:18px;"></i> Checkout</a>
+                <div class="nav-label">Health</div>
+                <a href="health-profile.html"><i data-lucide="heart-pulse" style="width:18px;height:18px;"></i> Health
+                    Profile</a>
+                <a href="health-analytics.html"><i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i>
+                    Analytics</a>
+                <a href="health-assistant.html"><i data-lucide="bot" style="width:18px;height:18px;"></i> AI
+                    Assistant</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="user" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;" id="sidebar-user">User</div>
+                        <div style="font-size:10px;color:#64748B;">Patient</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;" title="Sign Out"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="main-content">
+            <div class="orders-header">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+                    <div>
+                        <h1>Order <span>History</span></h1>
+                        <div class="subtitle"><i data-lucide="clock"
+                                style="width:14px;height:14px;color:var(--primary);"></i> Track your orders and
+                            nutrition logs</div>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <div class="glass-panel"
+                            style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="sparkles" style="width:14px;height:14px;color:#EF4444;"></i> AI Assistant
+                        </div>
+                        <div class="glass-panel"
+                            style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="package" style="width:14px;height:14px;color:var(--primary);"></i> <span
+                                id="activeCount">2 Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="order-tabs" id="orderTabs">
+                <button class="order-tab active" data-filter="all">All Orders</button>
+                <button class="order-tab" data-filter="active">Active</button>
+                <button class="order-tab" data-filter="completed">Completed</button>
+            </div>
+
+            <!-- Orders List -->
+            <div class="orders-list" id="ordersList">
+                <!-- Active Order 1 -->
+                <div class="order-card" data-status="active">
+                    <div class="order-top">
+                        <div class="order-id-block">
+                            <div class="order-icon preparing"><i data-lucide="package"
+                                    style="width:24px;height:24px;"></i></div>
+                            <div>
+                                <h3>Order #SC-31012026-4521</h3>
+                                <div class="order-meta">Today, 12:45 PM • 3 items</div>
+                            </div>
+                        </div>
+                        <div class="order-right">
+                            <div class="status-badge preparing"><span class="pulse-dot-sm amber"></span> Preparing</div>
+                            <div class="order-price">₹478</div>
+                        </div>
+                    </div>
+
+                    <div class="order-items">
+                        <div class="order-item">
+                            <img src="https://images.unsplash.com/photo-1467003909585-2f8a7270028d?w=80&h=80&fit=crop"
+                                alt="Grilled Salmon">
+                            <div>
+                                <h4>Grilled Salmon</h4>
+                                <p>x1 • 450 kcal</p>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=80&h=80&fit=crop"
+                                alt="Garden Salad">
+                            <div>
+                                <h4>Garden Salad</h4>
+                                <p>x1 • 120 kcal</p>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <img src="https://images.unsplash.com/photo-1488477181946-6428a029177b?w=80&h=80&fit=crop"
+                                alt="Chia Pudding">
+                            <div>
+                                <h4>Chia Pudding</h4>
+                                <p>x1 • 280 kcal</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <div class="progress-labels"><span>Order Progress</span><span class="eta">ETA: 12:55 PM</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <button class="btn-outline"><i data-lucide="map-pin" style="width:14px;height:14px;"></i> Track
+                            Order</button>
+                        <button class="btn-fill"><i data-lucide="receipt" style="width:14px;height:14px;"></i> View
+                            Details</button>
+                    </div>
+                </div>
+
+                <!-- Completed Order 1 -->
+                <div class="order-card completed" data-status="completed">
+                    <div class="order-top">
+                        <div class="order-id-block">
+                            <div class="order-icon delivered"><i data-lucide="check-circle"
+                                    style="width:24px;height:24px;"></i></div>
+                            <div>
+                                <h3>Order #SC-30012026-3892</h3>
+                                <div class="order-meta">Yesterday, 1:30 PM • 2 items</div>
+                            </div>
+                        </div>
+                        <div class="order-right">
+                            <div class="status-badge delivered"><i data-lucide="check"
+                                    style="width:12px;height:12px;"></i> Delivered</div>
+                            <div class="order-price">₹299</div>
+                        </div>
+                    </div>
+
+                    <div
+                        style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:16px;">
+                        <div class="stacked-imgs">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=60&h=60&fit=crop"
+                                alt="Food">
+                            <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=60&h=60&fit=crop"
+                                alt="Food">
+                        </div>
+                        <div>
+                            <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;">Chicken Avocado
+                                Salad, Spinach Soup</div>
+                            <div style="font-size:11px;color:#64748B;">Total: 530 kcal • <span
+                                    style="color:var(--success);font-weight:700;">Health Score: 92%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <button class="btn-outline"><i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+                            Reorder</button>
+                        <button class="btn-outline"><i data-lucide="star" style="width:14px;height:14px;"></i> Rate
+                            Order</button>
+                    </div>
+                </div>
+
+                <!-- Completed Order 2 (Compact) -->
+                <div class="order-card completed" data-status="completed" style="opacity:0.7;">
+                    <div class="order-top">
+                        <div class="order-id-block">
+                            <div class="order-icon delivered"><i data-lucide="check-circle"
+                                    style="width:24px;height:24px;"></i></div>
+                            <div>
+                                <h3>Order #SC-29012026-2156</h3>
+                                <div class="order-meta">Jan 29, 12:15 PM • 4 items • ₹625</div>
+                            </div>
+                        </div>
+                        <div class="order-right">
+                            <div class="status-badge delivered"><i data-lucide="check"
+                                    style="width:12px;height:12px;"></i> Delivered</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script>
+        // Tab filtering
+        document.getElementById('orderTabs').addEventListener('click', e => {
+            const tab = e.target.closest('.order-tab');
+            if (!tab) return;
+            document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const filter = tab.dataset.filter;
+            document.querySelectorAll('.order-card').forEach(card => {
+                if (filter === 'all') { card.style.display = 'block'; }
+                else if (filter === 'active') { card.style.display = card.dataset.status === 'active' ? 'block' : 'none'; }
+                else { card.style.display = card.dataset.status === 'completed' ? 'block' : 'none'; }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user?.name) document.getElementById('sidebar-user').textContent = user.name;
+            } catch (e) { }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | HealthBite Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+
+    <style>
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Admin Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background: #0C1222;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-brand .admin-tag {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: rgba(37, 99, 235, 0.15);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: auto;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #475569;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #0B1121;
+        }
+
+        .admin-header {
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(11, 17, 33, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .admin-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .admin-header h1 span {
+            color: var(--primary);
+        }
+
+        .content-area {
+            padding: 24px 32px 48px;
+        }
+
+        /* Stats Row */
+        .inv-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .inv-stat-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .inv-stat-card .top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .inv-stat-card .ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .inv-stat-card .val {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .inv-stat-card .lbl {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+        }
+
+        /* Controls */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .status-filters {
+            display: flex;
+            gap: 6px;
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pill:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-pill.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .status-pill .count {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px 14px;
+            width: 240px;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #E2E8F0;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .search-box input::placeholder {
+            color: #475569;
+        }
+
+        /* Inventory Grid */
+        .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .inv-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .inv-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .inv-card.low-stock {
+            border-left: 3px solid var(--danger);
+        }
+
+        .inv-card.warning-stock {
+            border-left: 3px solid var(--warning);
+        }
+
+        .inv-card-top {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .inv-card-top img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .inv-card-top h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 2px;
+        }
+
+        .inv-card-top .cat {
+            font-size: 11px;
+            color: #64748B;
+        }
+
+        .inv-card-top .sku {
+            font-size: 10px;
+            color: #475569;
+            font-family: monospace;
+            margin-top: 2px;
+        }
+
+        /* Stock Level */
+        .stock-level {
+            margin-bottom: 16px;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .stock-header .label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+        }
+
+        .stock-header .value {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .stock-bar-big {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stock-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Details grid */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .detail-item {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+
+        .detail-item .dl {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 2px;
+        }
+
+        .detail-item .dv {
+            font-size: 12px;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        /* Actions */
+        .inv-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .inv-action-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .inv-action-btn.restock {
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            color: var(--primary);
+        }
+
+        .inv-action-btn.restock:hover {
+            background: rgba(37, 99, 235, 0.2);
+        }
+
+        .inv-action-btn.edit {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94A3B8;
+        }
+
+        .inv-action-btn.edit:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+
+            .inv-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .inv-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box"><i data-lucide="shield" style="color:#fff;width:20px;height:20px;"></i></div>
+                <h1>Health<span>Bite</span></h1>
+                <span class="admin-tag">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Overview</div>
+                <a href="admin-dashboard.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    Dashboard</a>
+                <div class="nav-label">Management</div>
+                <a href="admin-foods.html"><i data-lucide="utensils-crossed" style="width:18px;height:18px;"></i> Food
+                    Items</a>
+                <a href="admin-menu.html"><i data-lucide="book-open" style="width:18px;height:18px;"></i> Menu</a>
+                <a href="admin-inventory.html" class="active"><i data-lucide="warehouse"
+                        style="width:18px;height:18px;"></i> Inventory</a>
+                <div class="nav-label">Intelligence</div>
+                <a href="#"><i data-lucide="users" style="width:18px;height:18px;"></i> Users</a>
+                <a href="#"><i data-lucide="brain" style="width:18px;height:18px;"></i> AI Models</a>
+                <a href="#"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="shield" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;">Admin</div>
+                        <div style="font-size:10px;color:#64748B;">Super Admin</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <div class="admin-header">
+                <div>
+                    <h1>Inventory <span>Management</span></h1>
+                    <p style="font-size:13px;color:#64748B;margin:0;">Stock levels and ingredient tracking</p>
+                </div>
+                <button class="btn-cta" style="border-radius:10px;padding:10px 20px;font-size:13px;">
+                    <i data-lucide="package-plus" style="width:14px;height:14px;"></i> Add Stock
+                </button>
+            </div>
+
+            <div class="content-area">
+                <!-- Stats -->
+                <div class="inv-stats">
+                    <div class="inv-stat-card">
+                        <div class="top">
+                            <div class="ico" style="background:rgba(37,99,235,0.15);"><i data-lucide="package"
+                                    style="width:18px;height:18px;color:var(--primary);"></i></div>
+                        </div>
+                        <div class="val">248</div>
+                        <div class="lbl">Total Items</div>
+                    </div>
+                    <div class="inv-stat-card">
+                        <div class="top">
+                            <div class="ico" style="background:rgba(34,197,94,0.15);"><i data-lucide="check-circle"
+                                    style="width:18px;height:18px;color:var(--success);"></i></div>
+                        </div>
+                        <div class="val">198</div>
+                        <div class="lbl">In Stock</div>
+                    </div>
+                    <div class="inv-stat-card">
+                        <div class="top">
+                            <div class="ico" style="background:rgba(250,204,21,0.15);"><i data-lucide="alert-triangle"
+                                    style="width:18px;height:18px;color:var(--warning);"></i></div>
+                        </div>
+                        <div class="val">38</div>
+                        <div class="lbl">Low Stock</div>
+                    </div>
+                    <div class="inv-stat-card">
+                        <div class="top">
+                            <div class="ico" style="background:rgba(239,68,68,0.15);"><i data-lucide="x-circle"
+                                    style="width:18px;height:18px;color:var(--danger);"></i></div>
+                        </div>
+                        <div class="val">12</div>
+                        <div class="lbl">Out of Stock</div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-bar">
+                    <div class="status-filters" id="statusFilters">
+                        <button class="status-pill active" data-status="all">All <span class="count">248</span></button>
+                        <button class="status-pill" data-status="in-stock">In Stock <span
+                                class="count">198</span></button>
+                        <button class="status-pill" data-status="low">Low Stock <span class="count">38</span></button>
+                        <button class="status-pill" data-status="out">Out of Stock <span
+                                class="count">12</span></button>
+                    </div>
+                    <div class="search-box">
+                        <i data-lucide="search" style="width:16px;height:16px;color:#475569;"></i>
+                        <input type="text" placeholder="Search inventory..." id="invSearch">
+                    </div>
+                </div>
+
+                <!-- Inventory Grid -->
+                <div class="inv-grid" id="inventoryGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const INVENTORY = [
+            { id: 1, name: 'Chicken Breast', cat: 'Protein', sku: 'INV-001', img: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=100&h=100&fit=crop', stock: 72, unit: 'kg', lastRestock: 'Feb 15', expiry: 'Feb 25', supplier: 'Fresh Farms', unitCost: 280 },
+            { id: 2, name: 'Basmati Rice', cat: 'Grains', sku: 'INV-012', img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=100&h=100&fit=crop', stock: 85, unit: 'kg', lastRestock: 'Feb 12', expiry: 'Apr 30', supplier: 'Agri Corp', unitCost: 65 },
+            { id: 3, name: 'Fresh Spinach', cat: 'Vegetables', sku: 'INV-025', img: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=100&h=100&fit=crop', stock: 18, unit: 'kg', lastRestock: 'Feb 17', expiry: 'Feb 21', supplier: 'Green Valley', unitCost: 40 },
+            { id: 4, name: 'Olive Oil', cat: 'Oils', sku: 'INV-034', img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=100&h=100&fit=crop', stock: 45, unit: 'L', lastRestock: 'Feb 10', expiry: 'Aug 15', supplier: 'Import House', unitCost: 450 },
+            { id: 5, name: 'Greek Yogurt', cat: 'Dairy', sku: 'INV-041', img: 'https://images.unsplash.com/photo-1488477181946-6428a029177b?w=100&h=100&fit=crop', stock: 8, unit: 'kg', lastRestock: 'Feb 16', expiry: 'Feb 22', supplier: 'Dairy Fresh', unitCost: 120 },
+            { id: 6, name: 'Quinoa', cat: 'Grains', sku: 'INV-052', img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=100&h=100&fit=crop', stock: 32, unit: 'kg', lastRestock: 'Feb 14', expiry: 'May 10', supplier: 'Organic Plus', unitCost: 350 },
+            { id: 7, name: 'Brown Sugar', cat: 'Seasonings', sku: 'INV-060', img: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=100&h=100&fit=crop', stock: 0, unit: 'kg', lastRestock: 'Feb 5', expiry: 'Dec 30', supplier: 'Spice World', unitCost: 55 },
+            { id: 8, name: 'Salmon Fillet', cat: 'Protein', sku: 'INV-078', img: 'https://images.unsplash.com/photo-1467003909585-2f8a7270028d?w=100&h=100&fit=crop', stock: 12, unit: 'kg', lastRestock: 'Feb 17', expiry: 'Feb 20', supplier: 'Sea Fresh', unitCost: 850 },
+        ];
+
+        function getStockStatus(stock) {
+            if (stock === 0) return { label: 'Out of Stock', color: 'var(--danger)', class: 'low-stock' };
+            if (stock <= 20) return { label: 'Low Stock', color: 'var(--warning)', class: 'warning-stock' };
+            return { label: 'In Stock', color: 'var(--success)', class: '' };
+        }
+
+        function renderInventory(items) {
+            document.getElementById('inventoryGrid').innerHTML = items.map(item => {
+                const status = getStockStatus(item.stock);
+                return `
+                <div class="inv-card ${status.class}">
+                    <div class="inv-card-top">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div style="flex:1;">
+                            <h4>${item.name}</h4>
+                            <div class="cat">${item.cat}</div>
+                            <div class="sku">#${item.sku}</div>
+                        </div>
+                        <span style="font-size:10px;font-weight:700;color:${status.color};text-transform:uppercase;">${status.label}</span>
+                    </div>
+
+                    <div class="stock-level">
+                        <div class="stock-header">
+                            <span class="label">Stock Level</span>
+                            <span class="value" style="color:${status.color};">${item.stock} ${item.unit}</span>
+                        </div>
+                        <div class="stock-bar-big"><div class="stock-bar-fill" style="width:${item.stock}%;background:${status.color};"></div></div>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="dl">Last Restock</div><div class="dv">${item.lastRestock}</div></div>
+                        <div class="detail-item"><div class="dl">Expiry</div><div class="dv">${item.expiry}</div></div>
+                        <div class="detail-item"><div class="dl">Supplier</div><div class="dv">${item.supplier}</div></div>
+                        <div class="detail-item"><div class="dl">Unit Cost</div><div class="dv">₹${item.unitCost}</div></div>
+                    </div>
+
+                    <div class="inv-actions">
+                        <button class="inv-action-btn restock"><i data-lucide="package-plus" style="width:12px;height:12px;"></i> Restock</button>
+                        <button class="inv-action-btn edit"><i data-lucide="pencil" style="width:12px;height:12px;"></i> Edit</button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Status filters
+        document.getElementById('statusFilters').addEventListener('click', e => {
+            const pill = e.target.closest('.status-pill');
+            if (!pill) return;
+            document.querySelectorAll('.status-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            const status = pill.dataset.status;
+            let filtered = INVENTORY;
+            if (status === 'in-stock') filtered = INVENTORY.filter(i => i.stock > 20);
+            else if (status === 'low') filtered = INVENTORY.filter(i => i.stock > 0 && i.stock <= 20);
+            else if (status === 'out') filtered = INVENTORY.filter(i => i.stock === 0);
+            renderInventory(filtered);
+        });
+
+        // Search
+        document.getElementById('invSearch').addEventListener('input', e => {
+            const q = e.target.value.toLowerCase();
+            renderInventory(INVENTORY.filter(i => i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)));
+        });
+
+        document.addEventListener('DOMContentLoaded', () => { renderInventory(INVENTORY); lucide.createIcons(); });
+    </script>
+    <script src="../js/api.js"></script>
+</body>
+
+</html>

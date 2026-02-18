@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | HealthBite AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+    <link rel="stylesheet" href="../css/pages/checkout-v2.css">
+    <link rel="stylesheet" href="../css/chatbot.css">
+
+    <style>
+        /* ── Checkout Layout ── */
+        .checkout-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* ── Top Nav ── */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+        }
+
+        .top-nav .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .top-nav .brand .icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .top-nav .brand h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .top-nav .brand h1 span {
+            color: var(--primary);
+        }
+
+        .top-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-nav-links a {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94A3B8;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .top-nav-links a:hover {
+            color: #fff;
+        }
+
+        /* ── Stepper ── */
+        .checkout-stepper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            padding: 32px 0 24px;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748B;
+            transition: all 0.3s ease;
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .step-item.active .step-circle {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+        }
+
+        .step-item.active .step-label {
+            color: var(--primary);
+        }
+
+        .step-item.done .step-circle {
+            background: var(--success);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .step-item.done .step-label {
+            color: var(--success);
+        }
+
+        .step-connector {
+            width: 80px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 0 4px;
+            margin-bottom: 24px;
+            transition: background 0.3s;
+        }
+
+        .step-connector.done {
+            background: var(--success);
+        }
+
+        /* ── Checkout Grid ── */
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+        }
+
+        /* ── Step Views ── */
+        .step-view {
+            display: none;
+        }
+
+        .step-view.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ── Cart Items ── */
+        .cart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+        }
+
+        .cart-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            transition: background 0.2s;
+        }
+
+        .cart-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .cart-item img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 2px;
+            color: #fff;
+        }
+
+        .cart-item-info p {
+            font-size: 12px;
+            color: #64748B;
+            margin: 0;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .cart-item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .cart-footer {
+            padding: 20px 24px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .cart-subtotal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .cart-subtotal span:first-child {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748B;
+        }
+
+        .cart-subtotal span:last-child {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* ── Delivery Slots ── */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .slot-btn {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            color: #CBD5E1;
+        }
+
+        .slot-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .slot-btn.selected {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.08);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .slot-btn .slot-time {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .slot-btn .slot-label {
+            font-size: 11px;
+            color: #64748B;
+        }
+
+        /* ── Payment Methods ── */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .payment-method-btn {
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #94A3B8;
+        }
+
+        .payment-method-btn:hover {
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .payment-method-btn.active {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .payment-method-btn .pm-icon {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .payment-method-btn .pm-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Nutrition Sidebar ── */
+        .nutrition-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .nutrition-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+        }
+
+        .risk-badge-display {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .risk-badge-display.low {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .risk-badge-display.medium {
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+        }
+
+        .risk-badge-display.high {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .risk-badge-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .risk-badge-desc {
+            font-size: 11px;
+            color: #94A3B8;
+            line-height: 1.5;
+        }
+
+        .nutrient-bar-group {
+            margin-bottom: 16px;
+        }
+
+        .nutrient-bar-group .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        .nutrient-bar-group .bar-label span:last-child {
+            color: #E2E8F0;
+        }
+
+        .nutrient-bar-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .nutrient-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* ── AI Reasoning ── */
+        .ai-reason-box {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+
+        .ai-reason-box .ai-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .ai-reason-box p {
+            font-size: 12px;
+            color: #94A3B8;
+            font-style: italic;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* ── Nav Buttons ── */
+        .step-nav {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .step-nav .btn-back {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #CBD5E1;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step-nav .btn-back:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .step-nav .btn-next {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--primary-gradient);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+            transition: all 0.2s;
+        }
+
+        .step-nav .btn-next:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* ── Success Modal ── */
+        .success-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-modal.show {
+            display: flex;
+        }
+
+        .success-modal-content {
+            background: var(--bg-dark-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-check {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .slots-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-stepper {
+                gap: 0;
+            }
+
+            .step-connector {
+                width: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ═══ TOP NAV ═══ -->
+    <nav class="top-nav">
+        <a href="dashboard.html" class="brand">
+            <div class="icon"><i data-lucide="utensils" style="color:#fff;width:20px;height:20px;"></i></div>
+            <h1>Health<span>Bite</span></h1>
+        </a>
+        <div class="top-nav-links">
+            <a href="dashboard.html"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Dashboard</a>
+            <a href="health-assistant.html"><i data-lucide="sparkles" style="width:14px;height:14px;color:#EF4444;"></i>
+                AI Assistant</a>
+            <a href="login.html" style="color:#EF4444;"><i data-lucide="log-out" style="width:14px;height:14px;"></i>
+                Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="checkout-wrapper">
+        <!-- ═══ STEPPER ═══ -->
+        <div class="checkout-stepper" id="stepper">
+            <div class="step-item active" data-step="1">
+                <div class="step-circle"><i data-lucide="shopping-cart" style="width:18px;height:18px;"></i></div>
+                <span class="step-label">Cart</span>
+            </div>
+            <div class="step-connector" data-conn="1"></div>
+            <div class="step-item" data-step="2">
+                <div class="step-circle"><i data-lucide="clock" style="width:18px;height:18px;"></i></div>
+                <span class="step-label">Delivery</span>
+            </div>
+            <div class="step-connector" data-conn="2"></div>
+            <div class="step-item" data-step="3">
+                <div class="step-circle"><i data-lucide="credit-card" style="width:18px;height:18px;"></i></div>
+                <span class="step-label">Payment</span>
+            </div>
+            <div class="step-connector" data-conn="3"></div>
+            <div class="step-item" data-step="4">
+                <div class="step-circle"><i data-lucide="check-circle" style="width:18px;height:18px;"></i></div>
+                <span class="step-label">Confirm</span>
+            </div>
+        </div>
+
+        <!-- ═══ CHECKOUT GRID ═══ -->
+        <div class="checkout-grid">
+            <!-- Left: Step Views -->
+            <div>
+                <!-- STEP 1: CART -->
+                <div class="step-view active" data-view="1">
+                    <div class="cart-card">
+                        <div class="cart-header">
+                            <h2><i data-lucide="shopping-bag" style="width:22px;height:22px;color:var(--primary);"></i>
+                                Smart Cart</h2>
+                            <span
+                                style="font-size:11px;font-weight:700;color:var(--primary);background:rgba(37,99,235,0.1);padding:4px 12px;border-radius:20px;text-transform:uppercase;"
+                                id="cartCount">0 Items</span>
+                        </div>
+                        <div id="cartItemsList"></div>
+                        <div class="cart-footer">
+                            <div class="cart-subtotal">
+                                <span>Subtotal</span>
+                                <span id="cartSubtotal">₹0</span>
+                            </div>
+                            <button class="btn-cta"
+                                style="width:100%;border-radius:12px;min-height:52px;font-size:16px;"
+                                onclick="goToStep(2)">
+                                Proceed to Delivery <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: DELIVERY -->
+                <div class="step-view" data-view="2">
+                    <div class="cart-card" style="padding:24px;">
+                        <h2 style="font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                            <i data-lucide="clock" style="width:22px;height:22px;color:var(--primary);"></i> Select
+                            Delivery Slot
+                        </h2>
+                        <div class="slots-grid" id="slotsGrid"></div>
+
+                        <div
+                            style="margin-top:20px;padding:16px;background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.15);border-radius:12px;display:flex;gap:12px;">
+                            <i data-lucide="info"
+                                style="width:20px;height:20px;color:var(--primary);flex-shrink:0;"></i>
+                            <div>
+                                <div style="font-size:12px;font-weight:600;color:#fff;">Time-Aware Prediction</div>
+                                <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Our AI predicts kitchen load
+                                    to ensure your meal is prepared on time.</div>
+                            </div>
+                        </div>
+
+                        <div class="step-nav">
+                            <button class="btn-back" onclick="goToStep(1)">Back</button>
+                            <button class="btn-next" onclick="goToStep(3)">Proceed to Payment</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: PAYMENT -->
+                <div class="step-view" data-view="3">
+                    <div class="cart-card" style="padding:24px;">
+                        <h2 style="font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                            <i data-lucide="lock" style="width:22px;height:22px;color:var(--primary);"></i> Secure
+                            Payment
+                        </h2>
+
+                        <div class="payment-methods" id="paymentMethods">
+                            <button class="payment-method-btn active" data-method="upi" onclick="setPayMethod('upi')">
+                                <div class="pm-icon"><i data-lucide="smartphone" style="width:24px;height:24px;"></i>
+                                </div>
+                                <div class="pm-label">UPI</div>
+                            </button>
+                            <button class="payment-method-btn" data-method="card" onclick="setPayMethod('card')">
+                                <div class="pm-icon"><i data-lucide="credit-card" style="width:24px;height:24px;"></i>
+                                </div>
+                                <div class="pm-label">Card</div>
+                            </button>
+                            <button class="payment-method-btn" data-method="wallet" onclick="setPayMethod('wallet')">
+                                <div class="pm-icon"><i data-lucide="wallet" style="width:24px;height:24px;"></i></div>
+                                <div class="pm-label">Wallet</div>
+                            </button>
+                        </div>
+
+                        <!-- UPI QR -->
+                        <div id="payUpi"
+                            style="text-align:center;padding:24px;background:rgba(255,255,255,0.03);border-radius:16px;border:1px solid rgba(37,99,235,0.15);margin-bottom:20px;">
+                            <div
+                                style="width:180px;height:180px;background:#fff;margin:0 auto 16px;border-radius:12px;padding:12px;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=smartcanteen@upi"
+                                    alt="QR" style="width:100%;">
+                            </div>
+                            <p style="font-size:16px;font-weight:600;color:#fff;margin:0;">Scan to Pay <span
+                                    style="color:var(--primary);" id="qrAmount">₹0</span></p>
+                        </div>
+
+                        <!-- Card Form -->
+                        <div id="payCard" style="display:none;margin-bottom:20px;">
+                            <div style="display:grid;gap:12px;">
+                                <input class="input-dark" type="text" placeholder="Card Number" style="padding:14px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                    <input class="input-dark" type="text" placeholder="MM/YY" style="padding:14px;">
+                                    <input class="input-dark" type="password" placeholder="CVV" style="padding:14px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wallet -->
+                        <div id="payWallet"
+                            style="display:none;text-align:center;padding:24px;background:rgba(255,255,255,0.03);border-radius:16px;margin-bottom:20px;">
+                            <i data-lucide="wallet"
+                                style="width:40px;height:40px;color:var(--primary);margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"></i>
+                            <p style="font-size:14px;color:#E2E8F0;margin:0;">Wallet Balance: <strong>₹2,500</strong>
+                            </p>
+                        </div>
+
+                        <div
+                            style="display:flex;gap:10px;padding:12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:10px;margin-bottom:20px;">
+                            <i data-lucide="alert-circle"
+                                style="width:14px;height:14px;color:var(--danger);flex-shrink:0;margin-top:2px;"></i>
+                            <p style="font-size:10px;color:#94A3B8;margin:0;line-height:1.5;"><strong
+                                    style="color:var(--danger);">Medical Disclaimer:</strong> This portal facilitates
+                                payments for nutritional services. Recommendations do not substitute medical advice.</p>
+                        </div>
+
+                        <div class="step-nav">
+                            <button class="btn-back" onclick="goToStep(2)">Back</button>
+                            <button class="btn-next" onclick="processPayment()">
+                                Pay Securely <i data-lucide="shield-check" style="width:16px;height:16px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Nutrition Preview -->
+            <div class="nutrition-sidebar">
+                <div class="nutrition-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h3 style="font-size:16px;display:flex;align-items:center;gap:8px;margin:0;">
+                            <i data-lucide="activity" style="width:18px;height:18px;color:var(--primary);"></i>
+                            Nutrition Preview
+                        </h3>
+                        <span class="trust-badge"><i data-lucide="sparkles" style="width:10px;height:10px;"></i>
+                            AI</span>
+                    </div>
+
+                    <div class="risk-badge-display low" id="riskDisplay">
+                        <div class="risk-badge-label" style="color:var(--success);" id="riskLabel">
+                            <i data-lucide="shield-check" style="width:14px;height:14px;"></i> Low Health Risk
+                        </div>
+                        <div class="risk-badge-desc" id="riskDesc">Add items to see real-time nutrition analysis.</div>
+                    </div>
+
+                    <div class="nutrient-bar-group">
+                        <div class="bar-label"><span>Calories</span><span id="pCalories">0 / 2200 kcal</span></div>
+                        <div class="nutrient-bar-track">
+                            <div class="nutrient-bar-fill" id="barCalories" style="width:0%;background:var(--primary);">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nutrient-bar-group">
+                        <div class="bar-label"><span>Sugar</span><span id="pSugar">0 / 45g</span></div>
+                        <div class="nutrient-bar-track">
+                            <div class="nutrient-bar-fill" id="barSugar" style="width:0%;background:#F59E0B;"></div>
+                        </div>
+                    </div>
+                    <div class="nutrient-bar-group">
+                        <div class="bar-label"><span>Sodium</span><span id="pSodium">0 / 2300mg</span></div>
+                        <div class="nutrient-bar-track">
+                            <div class="nutrient-bar-fill" id="barSodium" style="width:0%;background:#EF4444;"></div>
+                        </div>
+                    </div>
+
+                    <div class="ai-reason-box">
+                        <div class="ai-title"><i data-lucide="zap" style="width:10px;height:10px;"></i> AI Reasoning
+                        </div>
+                        <p id="aiReasoning">Add items to see real-time nutrition forecasting and glycemic response
+                            prediction.</p>
+                        <div
+                            style="display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                            <div><span style="font-size:8px;font-weight:700;color:#475569;text-transform:uppercase;">ML
+                                    Model</span><br><span
+                                    style="font-size:10px;color:#94A3B8;font-family:monospace;">GLUC_RESP_v2</span>
+                            </div>
+                            <div><span
+                                    style="font-size:8px;font-weight:700;color:#475569;text-transform:uppercase;">Confidence</span><br><span
+                                    style="font-size:10px;color:#94A3B8;font-family:monospace;">—%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SUCCESS MODAL ═══ -->
+    <div class="success-modal" id="successModal">
+        <div class="success-modal-content">
+            <div class="success-check">
+                <i data-lucide="check" style="width:36px;height:36px;color:var(--success);"></i>
+            </div>
+            <h2 style="font-size:22px;margin-bottom:4px;">Order Confirmed!</h2>
+            <p style="font-size:13px;color:#94A3B8;">Your meal is being prepared. Health profile synced.</p>
+
+            <div
+                style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin:20px 0;text-align:left;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span
+                        style="color:#64748B;">Order ID</span><span style="color:var(--primary);font-weight:700;"
+                        id="orderId">SC-0000</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;"><span
+                        style="color:#64748B;">Health Score</span><span style="color:var(--success);font-weight:700;">+2
+                        Points</span></div>
+            </div>
+
+            <button class="btn-cta" style="width:100%;border-radius:12px;margin-bottom:8px;"
+                onclick="window.location.href='orders.html'">Track Your Order</button>
+            <a href="health-analytics.html"
+                style="font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;">View Updated Health
+                Report</a>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let currentStep = 1;
+        let selectedSlot = null;
+        let payMethod = 'upi';
+
+        // ─── Cart Management ───
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); }
+        function getTotal() { return getCart().reduce((s, i) => s + (i.price * (i.qty || 1)), 0); }
+
+        function renderCart() {
+            const cart = getCart();
+            const list = document.getElementById('cartItemsList');
+            document.getElementById('cartCount').textContent = `${cart.length} Item${cart.length !== 1 ? 's' : ''}`;
+
+            if (cart.length === 0) {
+                list.innerHTML = '<div style="padding:40px;text-align:center;color:#64748B;font-size:14px;"><i data-lucide="shopping-cart" style="width:40px;height:40px;display:block;margin:0 auto 12px;"></i>Your cart is empty</div>';
+                document.getElementById('cartSubtotal').textContent = '₹0';
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop'}" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.cal || 0} kcal • ${item.severity || 'safe'}</p>
+                    </div>
+                    <div class="cart-item-qty">
+                        <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+                        <span style="font-size:14px;font-weight:600;color:#fff;min-width:20px;text-align:center;">${item.qty || 1}</span>
+                        <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                    </div>
+                    <div class="cart-item-price">₹${(item.price * (item.qty || 1)).toLocaleString()}</div>
+                </div>
+            `).join('');
+
+            const total = getTotal();
+            document.getElementById('cartSubtotal').textContent = `₹${total.toLocaleString()}`;
+            document.getElementById('qrAmount').textContent = `₹${total.toLocaleString()}`;
+            updateNutrition();
+            lucide.createIcons();
+        }
+
+        function updateQty(id, delta) {
+            let cart = getCart();
+            const item = cart.find(c => c.id === id);
+            if (!item) return;
+            item.qty = (item.qty || 1) + delta;
+            if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+            saveCart(cart);
+            renderCart();
+        }
+
+        function updateNutrition() {
+            const cart = getCart();
+            const totalCal = cart.reduce((s, i) => s + ((i.cal || 0) * (i.qty || 1)), 0);
+            const totalSugar = cart.reduce((s, i) => s + ((i.sugar || 0) * (i.qty || 1)), 0);
+
+            document.getElementById('pCalories').textContent = `${totalCal} / 2200 kcal`;
+            document.getElementById('barCalories').style.width = `${Math.min(totalCal / 2200 * 100, 100)}%`;
+            document.getElementById('pSugar').textContent = `${totalSugar} / 45g`;
+            document.getElementById('barSugar').style.width = `${Math.min(totalSugar / 45 * 100, 100)}%`;
+
+            if (totalSugar > 30) {
+                document.getElementById('riskDisplay').className = 'risk-badge-display high';
+                document.getElementById('riskLabel').innerHTML = '<i data-lucide="alert-triangle" style="width:14px;height:14px;"></i> High Health Risk';
+                document.getElementById('riskLabel').style.color = 'var(--danger)';
+                document.getElementById('riskDesc').textContent = 'Sugar intake exceeds recommended daily limit.';
+                document.getElementById('aiReasoning').textContent = 'Warning: Total sugar in cart exceeds safe threshold for your metabolic profile. Consider substituting sugary items.';
+            } else if (totalCal > 0) {
+                document.getElementById('riskDisplay').className = 'risk-badge-display low';
+                document.getElementById('riskLabel').innerHTML = '<i data-lucide="shield-check" style="width:14px;height:14px;"></i> Low Health Risk';
+                document.getElementById('riskLabel').style.color = 'var(--success)';
+                document.getElementById('riskDesc').textContent = 'This meal aligns well with your health profile.';
+                document.getElementById('aiReasoning').textContent = `Meal provides ${Math.round(totalCal / 2200 * 100)}% of daily caloric needs with optimal glucose impact.`;
+            }
+            lucide.createIcons();
+        }
+
+        // ─── Step Navigation ───
+        function goToStep(step) {
+            currentStep = step;
+            document.querySelectorAll('.step-view').forEach(v => v.classList.remove('active'));
+            document.querySelector(`.step-view[data-view="${step}"]`).classList.add('active');
+
+            document.querySelectorAll('.step-item').forEach(s => {
+                const n = parseInt(s.dataset.step);
+                s.classList.remove('active', 'done');
+                if (n === step) s.classList.add('active');
+                else if (n < step) s.classList.add('done');
+            });
+
+            document.querySelectorAll('.step-connector').forEach(c => {
+                const n = parseInt(c.dataset.conn);
+                c.classList.toggle('done', n < step);
+            });
+        }
+
+        // ─── Delivery Slots ───
+        function renderSlots() {
+            const slots = [
+                { time: '12:00 PM', label: 'Lunch Rush' },
+                { time: '12:30 PM', label: 'Peak Time' },
+                { time: '1:00 PM', label: 'Moderate' },
+                { time: '1:30 PM', label: 'Available' },
+                { time: '2:00 PM', label: 'Available' },
+                { time: '2:30 PM', label: 'Available' },
+            ];
+            document.getElementById('slotsGrid').innerHTML = slots.map((s, i) => `
+                <button class="slot-btn ${i === 0 ? 'selected' : ''}" onclick="selectSlot(this, '${s.time}')">
+                    <div class="slot-time">${s.time}</div>
+                    <div class="slot-label">${s.label}</div>
+                </button>
+            `).join('');
+            selectedSlot = slots[0].time;
+        }
+
+        function selectSlot(btn, time) {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedSlot = time;
+        }
+
+        // ─── Payment ───
+        function setPayMethod(method) {
+            payMethod = method;
+            document.querySelectorAll('.payment-method-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.method === method);
+            });
+            document.getElementById('payUpi').style.display = method === 'upi' ? 'block' : 'none';
+            document.getElementById('payCard').style.display = method === 'card' ? 'block' : 'none';
+            document.getElementById('payWallet').style.display = method === 'wallet' ? 'block' : 'none';
+        }
+
+        function processPayment() {
+            const oid = 'SC-' + Date.now().toString().slice(-6);
+            document.getElementById('orderId').textContent = oid;
+            document.getElementById('successModal').classList.add('show');
+            localStorage.removeItem('cart');
+        }
+
+
+        <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script src="../js/checkout-v2.js"></script>
+
+</body>
+
+</html>

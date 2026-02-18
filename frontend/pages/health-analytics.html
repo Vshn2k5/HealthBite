@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Analytics | HealthBite AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/stitch-tokens.css">
+    <link rel="stylesheet" href="../css/text-visibility.css">
+    <link rel="stylesheet" href="../css/components/navigation.css">
+    <link rel="stylesheet" href="../css/pages/health-analytics.css">
+    <link rel="stylesheet" href="../css/chatbot.css">
+
+    <style>
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-dark-secondary);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-brand .icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-brand h1 span {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748B;
+            padding: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.15), transparent);
+            color: #fff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .analytics-header {
+            padding: 24px 32px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .analytics-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 0 4px;
+        }
+
+        .analytics-header h1 span {
+            color: var(--primary);
+        }
+
+        .analytics-header .subtitle {
+            font-size: 13px;
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .time-tab {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-tab.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-report {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #CBD5E1;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-report:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .content-area {
+            padding: 24px 32px 48px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-trend {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-trend.up {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .stat-trend.down {
+            background: rgba(250, 204, 21, 0.1);
+            color: var(--warning);
+        }
+
+        .stat-trend.neutral {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94A3B8;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748B;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 20px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chart-header .chart-meta {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+        }
+
+        .chart-wrap {
+            height: 200px;
+            position: relative;
+        }
+
+        .macro-chart-layout {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .macro-chart-wrap {
+            width: 140px;
+            height: 140px;
+            flex-shrink: 0;
+        }
+
+        .macro-legend {
+            flex: 1;
+        }
+
+        .macro-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .macro-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .macro-item-label {
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .macro-item-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            margin-left: auto;
+        }
+
+        /* Nutrient bars */
+        .nutrient-status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+
+
+        .nutrient-row-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .nutrient-row-label span:first-child {
+            color: #94A3B8;
+            font-weight: 500;
+        }
+
+        .nutrient-row-label span:last-child {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .nutrient-row-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .nutrient-row-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        /* Disease Risk Cards */
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .disease-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .disease-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .disease-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .disease-card .d-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #E2E8F0;
+            margin-bottom: 8px;
+        }
+
+        .disease-card .d-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .disease-card .d-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .disease-card .d-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        /* AI Alerts */
+        .alerts-section {
+            margin-bottom: 24px;
+        }
+
+        .alert-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+
+        .alert-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .alert-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 4px;
+        }
+
+        .alert-content p {
+            font-size: 12px;
+            color: #94A3B8;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .alert-time {
+            font-size: 10px;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: auto;
+            margin-top: 4px;
+        }
+
+        /* Report Download */
+        .report-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--card-blur));
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: var(--card-radius);
+            padding: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .disease-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .analytics-header,
+            .content-area {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .disease-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="icon-box"><i data-lucide="utensils" style="color:#fff;width:20px;height:20px;"></i></div>
+                <h1>Health<span>Bite</span></h1>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main</div>
+                <a href="dashboard.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    Dashboard</a>
+                <a href="full-menu.html"><i data-lucide="utensils-crossed" style="width:18px;height:18px;"></i> Full
+                    Menu</a>
+                <a href="orders.html"><i data-lucide="shopping-bag" style="width:18px;height:18px;"></i> My Orders</a>
+                <a href="checkout.html"><i data-lucide="credit-card" style="width:18px;height:18px;"></i> Checkout</a>
+                <div class="nav-label">Health</div>
+                <a href="health-profile.html"><i data-lucide="heart-pulse" style="width:18px;height:18px;"></i> Health
+                    Profile</a>
+                <a href="health-analytics.html" class="active"><i data-lucide="bar-chart-3"
+                        style="width:18px;height:18px;"></i> Analytics</a>
+                <a href="health-assistant.html"><i data-lucide="bot" style="width:18px;height:18px;"></i> AI
+                    Assistant</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div
+                    style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px 12px;">
+                    <div
+                        style="width:32px;height:32px;border-radius:8px;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="user" style="width:16px;height:16px;color:#fff;"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:13px;font-weight:600;color:#fff;" id="sidebar-user">User</div>
+                        <div style="font-size:10px;color:#64748B;">Patient</div>
+                    </div>
+                    <a href="login.html" style="color:#64748B;"><i data-lucide="log-out"
+                            style="width:16px;height:16px;"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <!-- Header -->
+            <div class="analytics-header">
+                <div>
+                    <h1>Health <span>Analytics</span></h1>
+                    <div class="subtitle"><i data-lucide="sparkles"
+                            style="width:14px;height:14px;color:var(--primary);"></i> AI-powered predictive health
+                        insights</div>
+                </div>
+                <div class="header-controls">
+                    <a href="health-assistant.html" class="glass-panel"
+                        style="padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;text-decoration:none;color:#E2E8F0;">
+                        <i data-lucide="sparkles" style="width:12px;height:12px;color:#EF4444;"></i> AI Assistant
+                    </a>
+                    <div class="time-tabs">
+                        <button class="time-tab active" onclick="setPeriod(7, this)">7D</button>
+                        <button class="time-tab" onclick="setPeriod(14, this)">14D</button>
+                        <button class="time-tab" onclick="setPeriod(30, this)">30D</button>
+                    </div>
+                    <button class="btn-report" onclick="downloadReport()">
+                        <i data-lucide="download" style="width:14px;height:14px;"></i> Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.2);"><i
+                                    data-lucide="heart" style="width:20px;height:20px;color:var(--primary);"></i></div>
+                            <div class="stat-trend up"><i data-lucide="trending-up" style="width:10px;height:10px;"></i>
+                                +2.4%</div>
+                        </div>
+                        <div class="stat-value" id="healthScore">88</div>
+                        <div class="stat-label">Health Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.2);"><i
+                                    data-lucide="flame" style="width:20px;height:20px;color:#F97316;"></i></div>
+                            <div class="stat-trend neutral">Avg/Day</div>
+                        </div>
+                        <div class="stat-value">2,100</div>
+                        <div class="stat-label">Calories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.2);"><i
+                                    data-lucide="candy" style="width:20px;height:20px;color:var(--warning);"></i></div>
+                            <div class="stat-trend down"><i data-lucide="trending-down"
+                                    style="width:10px;height:10px;"></i> -8%</div>
+                        </div>
+                        <div class="stat-value">45g</div>
+                        <div class="stat-label">Avg Sugar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon"
+                                style="background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.2);"><i
+                                    data-lucide="utensils" style="width:20px;height:20px;color:#8B5CF6;"></i></div>
+                            <div class="stat-trend neutral">This Week</div>
+                        </div>
+                        <div class="stat-value">21</div>
+                        <div class="stat-label">Meals Tracked</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <h2 class="section-title"><i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i> Nutrition
+                    Intake</h2>
+                <div class="charts-grid">
+                    <!-- Calorie Trend -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Calorie Trend</h3>
+                            <span class="chart-meta">Last 7 days</span>
+                        </div>
+                        <div class="chart-wrap"><canvas id="calorieTrendChart"></canvas></div>
+                    </div>
+                    <!-- Daily vs Limit -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Daily vs Limit</h3>
+                            <div style="display:flex;gap:10px;">
+                                <span
+                                    style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#94A3B8;"><span
+                                        style="width:6px;height:6px;border-radius:50%;background:var(--primary);"></span>
+                                    Intake</span>
+                                <span
+                                    style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#94A3B8;"><span
+                                        style="width:6px;height:6px;border-radius:50%;background:#475569;"></span>
+                                    Limit</span>
+                            </div>
+                        </div>
+                        <div class="chart-wrap"><canvas id="intakeVsLimitChart"></canvas></div>
+                    </div>
+                    <!-- Macro Donut -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Macro Distribution</h3>
+                            <span class="chart-meta">Today</span>
+                        </div>
+                        <div class="macro-chart-layout">
+                            <div class="macro-chart-wrap"><canvas id="macroDonutChart"></canvas></div>
+                            <div class="macro-legend" id="macroLegend"></div>
+                        </div>
+                    </div>
+                    <!-- Nutrient Status -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Nutrient Status</h3>
+                            <span
+                                style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:0.05em;">
+                                <span
+                                    style="width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse-glow 2s infinite;"></span>
+                                Live
+                            </span>
+                        </div>
+                        <div class="nutrient-status-list" id="nutrientBars"></div>
+                    </div>
+                </div>
+
+                <!-- Disease Risk -->
+                <h2 class="section-title"><i data-lucide="shield-alert" style="width:20px;height:20px;"></i> Disease
+                    Risk Trends</h2>
+                <div class="disease-grid" id="diseaseGrid"></div>
+
+                <!-- AI Alerts -->
+                <div class="alerts-section">
+                    <h2 class="section-title">
+                        <i data-lucide="brain" style="width:20px;height:20px;"></i> Predictive Health Alerts
+                        <span
+                            style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">
+                            <span
+                                style="width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse-glow 2s infinite;"></span>
+                            AI Active
+                        </span>
+                    </h2>
+                    <div id="alertsContainer"></div>
+                </div>
+
+                <!-- Report Download -->
+                <div class="report-card">
+                    <div>
+                        <h3 style="font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+                            <i data-lucide="file-text" style="width:20px;height:20px;color:var(--primary);"></i>
+                            Download Health Report
+                        </h3>
+                        <p style="font-size:13px;color:#94A3B8;margin:0;">Generate comprehensive PDF report with AI
+                            insights and recommendations</p>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <button class="btn-report" onclick="downloadReport('summary')"><i data-lucide="file-bar-chart"
+                                style="width:14px;height:14px;"></i> Summary</button>
+                        <button class="btn-cta" style="border-radius:10px;padding:10px 20px;"
+                            onclick="downloadReport('full')"><i data-lucide="download"
+                                style="width:14px;height:14px;"></i> Full Report</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/splash-cursor.js"></script>
+    <script src="../js/click-spark.js"></script>
+    <script src="../js/chatbot.js"></script>
+    <script src="../js/health-analytics.js"></script>
+</body>
+
+</html>
